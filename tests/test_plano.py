@@ -7,7 +7,7 @@ from partituras.dominio.erros import Inconsistencia
 from partituras.dominio.modelos import Papel
 from partituras.dominio.plano import Origem, planejar, problemas_preservacao, relatorio_pre_geracao
 from partituras.html.documento import Documento
-from partituras.html.edicao import reconstruir_setlist
+from partituras.html.edicao import ordenar_pelo_setlist, reconstruir_setlist
 
 
 def _plano(**kw):
@@ -104,3 +104,22 @@ def test_relatorio_pre_geracao():
     assert rel["repeticoes"] == ["garden-of-love"]
     assert rel["multipaginas"] == ["garden-of-love"]
     assert rel["total_esperado"] == len(plano.paginas) == len(rel["sequencia"])
+
+
+def test_pdf_segue_a_ordem_do_html_exceto_repeticoes():
+    """SET-11: depois do set list, só as ocorrências repetidas saem da ordem do HTML."""
+    plano, doc = _plano(setlist=["Simmer Down", "Garden of Love", "Simmer Down"])
+    assert plano.segue_ordem_do_html
+    primeiras = [p.pagina_crua for p in plano.paginas_partitura if p.ocorrencia == 1]
+    assert primeiras == list(range(2, 2 + len(primeiras)))
+    repetida = [p for p in plano.paginas_partitura if p.ocorrencia == 2]
+    assert [p.grupo for p in repetida] == ["simmer-down"]
+    assert repetida[0].pagina_crua == 2
+
+
+def test_html_fora_da_ordem_do_set_list_e_detectado():
+    """SET-11: HTML antigo, com partituras fora da ordem do set list, não segue a regra."""
+    doc = Documento.de_bytes(construir_html(setlist=["Simmer Down"]))
+    canonica = [m.grupo for m in doc.repertorio().musicas][1:] + ["simmer-down"]
+    antigo = ordenar_pelo_setlist(doc, canonica)
+    assert not planejar(antigo.repertorio()).segue_ordem_do_html

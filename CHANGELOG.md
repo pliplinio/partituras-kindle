@@ -3,6 +3,20 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-11-29
+
+### Alterado
+
+- SET-10 (novo): aplicar um set list reordena as partituras do HTML canônico na ordem do set
+  list. As músicas fora dele vêm depois, na ordem anterior. Música repetida aparece uma vez no
+  HTML; as outras ocorrências só existem no PDF. Cada página é movida com os bytes intactos e
+  os IDs não mudam. Regenerar o set list atual não reordena.
+- SET-11 (novo): depois do set list, o PDF segue a ordem do HTML, exceto as repetições;
+  divergência reprova o candidato.
+- PDF-05, PDF-08, PRES-02: texto ajustado ao novo fluxo.
+- `CLAUDE.md`: o espelho da pasta operacional vai para disco local; `/mnt/user-data/outputs`
+  troca o inode a cada gravação e fazia `promover` bloquear por HTML-08.
+
 ## [0.6.2] - 2026-11-16
 
 ### Corrigido

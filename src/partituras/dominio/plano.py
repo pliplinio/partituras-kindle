@@ -78,6 +78,16 @@ class Plano:
         return [d for d in self.setlist if d.grupo is None]
 
     @property
+    def segue_ordem_do_html(self) -> bool:
+        """SET-11: tirando as ocorrências repetidas, as partituras do PDF vêm na ordem do HTML."""
+        cruas = [
+            p.pagina_crua
+            for p in self.paginas
+            if p.papel is Papel.PARTITURA and (p.ocorrencia or 1) == 1
+        ]
+        return cruas == sorted(cruas)
+
+    @property
     def preservadas(self) -> list[str]:
         vistos: list[str] = []
         for p in self.paginas:
