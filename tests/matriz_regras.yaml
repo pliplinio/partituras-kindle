@@ -264,6 +264,7 @@ regras:
       - test_html.py::test_regenerar_setlist_sem_titulos_nao_reordena
       - test_html.py::test_pagina_auxiliar_entre_partituras_bloqueia_reordenacao
       - test_golden.py::test_07_setlist_reordenado
+      - test_html_reais.py::test_aplicar_setlist_atual_ordena_o_html
   SET-11:
     etapa: 7
     testes: 
