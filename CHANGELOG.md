@@ -3,6 +3,21 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.7.1] - 2026-11-29
+
+### Corrigido
+
+- `test_html_reais.py`: as contagens fixas do piloto (músicas, páginas, itens do set list)
+  ficaram desatualizadas com o uso e falhavam no Xamego e no Fanfarock. Os testes passam a
+  conferir invariantes estruturais (páginas = set list + índice + partituras + auxiliares,
+  set list ligado a músicas existentes, versão de template presente, quebras de linha não
+  misturadas).
+
+### Adicionado
+
+- `test_html_reais.py`: reaplicar o set list atual de cada HTML real deixa as partituras na
+  ordem do set list (SET-10, SET-11) e é idempotente.
+
 ## [0.7.0] - 2026-11-29
 
 ### Alterado
