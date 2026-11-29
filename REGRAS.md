@@ -92,11 +92,13 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [SET-07] A entrada textual aceita listas numeradas, marcadores, travessões, uma música por linha, blocos e bis; ignora apenas cabeçalhos, datas, locais, horários, seções, observações e resíduos de layout inequívocos.
 - [SET-08] Sem set list: página 1 = índice, repertório na ordem canônica do HTML, sem inventar set list.
 - [SET-09] Música do set list sem partitura fica visível como texto, sem link, sem página criada e sem substituição por outra música; é registrada como ausente e não é erro estrutural.
+- [SET-10] **(novo)** Ao aplicar um set list, as partituras do HTML canônico são reordenadas na ordem do set list: primeiro as músicas do set list, na ordem da primeira ocorrência; depois as demais, na ordem em que já estavam. Música repetida aparece uma vez só no HTML; as outras ocorrências existem só no PDF (SET-05). Cada grupo é movido inteiro, com IDs e bytes de cada página intactos (HTML-09). É alteração de conteúdo (HTML-04). Página que não seja partitura no meio das partituras bloqueia a reordenação. Regenerar o set list atual, sem itens novos, não reordena.
+- [SET-11] **(novo)** Depois de aplicar o set list, o PDF segue a ordem do HTML: tirando as ocorrências repetidas, as partituras aparecem na mesma ordem em que estão no HTML. Divergência reprova o candidato.
 
 ## PRES — Preservação
 
 - [PRES-01] Nenhuma música ou página canônica pode ser excluída silenciosamente; todas aparecem pelo menos uma vez no PDF.
-- [PRES-02] Músicas fora do set list vão ao final, uma vez, na ordem canônica.
+- [PRES-02] Músicas fora do set list vão ao final, uma vez, na ordem canônica (no HTML, logo depois das músicas do set list, por SET-10).
 - [PRES-03] Páginas auxiliares são preservadas uma vez, após as partituras, na ordem declarada, e não recebem links de título/`ABC`.
 - [PRES-04] A preservação é verificada comparando a sequência final com todas as páginas canônicas de origem, nunca só com a sequência construída.
 
@@ -114,10 +116,10 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [PDF-02] **(alterada)** Próxima versão = maior versão de PDF existente da fanfarra na pasta operacional + 1; sem PDF existente, `v01`. A versão de template não entra na conta. Em colisão, usar a próxima versão livre.
 - [PDF-03] **(novo)** A versão Claude tem numeração própria, que recomeça em `v01` e não continua a da versão ChatGPT. Um nome igual a um documento antigo no Kindle é aceito; a limpeza de KIN-06 remove as versões antigas.
 - [PDF-04] Nenhum PDF existente é sobrescrito.
-- [PDF-05] Fluxo integral: HTML canônico → PDF cru na ordem canônica → materialização do set list → PDF candidato.
+- [PDF-05] **(alterada)** Fluxo integral: aplicação do set list no HTML canônico (SET-10) → PDF cru na ordem do HTML → materialização → PDF candidato. Com o HTML já na ordem do set list, a materialização só insere as ocorrências repetidas e refaz índice e links.
 - [PDF-06] **(novo)** Conversor oficial único: Chromium headless em versão fixa, respeitando o tamanho de página do template (hoje 880×650 px). Cada `section.slide` gera exatamente uma página no PDF cru; diferença de contagem reprova.
 - [PDF-07] O PDF cru nunca é promovido nem enviado.
-- [PDF-08] A materialização mantém set list e índice no início, materializa cada ocorrência na ordem do set list, anexa ao final os grupos não usados e as páginas auxiliares, reconstrói o índice em 3 colunas e recria todos os links.
+- [PDF-08] A materialização mantém set list e índice no início, materializa cada ocorrência na ordem do set list, anexa ao final os grupos não usados e as páginas auxiliares, reconstrói o índice em 3 colunas e recria todos os links. Um HTML antigo, gravado antes de SET-10 com partituras fora da ordem do set list, continua gerando o PDF certo por este caminho até a próxima aplicação de set list.
 - [PDF-09] Geração e validação usam o mesmo plano semântico.
 - [PDF-10] O candidato é gravado como `.candidate.pdf`, reaberto e validado; se a validação falhar, é descartado e nenhum nome final é criado.
 - [PDF-11] Substituição simples de música com a mesma quantidade de partes, sem mudar template, set list nem índice, usa preferencialmente patch incremental sobre o PDF anterior aprovado (SHA-256 conferido), trocando só a imagem das páginas alvo em todas as ocorrências.

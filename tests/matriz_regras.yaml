@@ -255,6 +255,21 @@ regras:
       - test_html.py::test_setlist_sem_partitura_fica_visivel_sem_link
       - test_plano.py::test_musica_sem_partitura_nao_cria_pagina
       - test_setlist_texto.py::test_musica_sem_partitura_fica_sem_grupo
+  SET-10:
+    etapa: 7
+    testes: 
+      - test_html.py::test_setlist_reordena_as_partituras_no_html
+      - test_html.py::test_reordenacao_move_secoes_inteiras_e_preserva_o_resto
+      - test_html.py::test_set_list_na_ordem_do_html_nao_muda_nada
+      - test_html.py::test_regenerar_setlist_sem_titulos_nao_reordena
+      - test_html.py::test_pagina_auxiliar_entre_partituras_bloqueia_reordenacao
+      - test_golden.py::test_07_setlist_reordenado
+  SET-11:
+    etapa: 7
+    testes: 
+      - test_plano.py::test_pdf_segue_a_ordem_do_html_exceto_repeticoes
+      - test_plano.py::test_html_fora_da_ordem_do_set_list_e_detectado
+      - test_golden.py::test_07_setlist_reordenado
   PRES-01:
     etapa: 3
     testes: 
@@ -264,6 +279,7 @@ regras:
     etapa: 3
     testes: 
       - test_golden.py::test_07_setlist_reordenado
+      - test_html.py::test_setlist_reordena_as_partituras_no_html
       - test_plano.py::test_preservadas_ao_final_na_ordem_canonica
   PRES-03:
     etapa: 3

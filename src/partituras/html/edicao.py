@@ -76,6 +76,66 @@ class RelatorioSetlist:
     links: int = 0
     ausentes: list[dict] = field(default_factory=list)
     correspondencias: list[dict] = field(default_factory=list)
+    reordenado: bool = False
+    ordem_html: list[str] = field(default_factory=list)
+
+
+def ordem_pelo_setlist(
+    grupos_setlist: Sequence[str | None], grupos_html: Sequence[str]
+) -> list[str]:
+    """Ordem dos grupos no HTML depois de aplicar o set list (SET-10).
+
+    Primeiro as músicas do set list, na ordem da primeira ocorrência (repetição
+    aparece uma vez só); depois as demais, na ordem em que já estavam.
+    """
+    existentes = set(grupos_html)
+    ordem: list[str] = []
+    for grupo in grupos_setlist:
+        if grupo and grupo in existentes and grupo not in ordem:
+            ordem.append(grupo)
+    ordem.extend(g for g in grupos_html if g not in ordem)
+    return ordem
+
+
+def ordenar_pelo_setlist(doc: Documento, grupos_setlist: Sequence[str | None]) -> Documento:
+    """Reordena os grupos de partitura do HTML na ordem do set list (SET-10).
+
+    Só a região que vai da primeira à última página de partitura muda: cada
+    grupo é movido inteiro, com os bytes de cada `section` intactos, e o texto
+    entre as seções (quebras de linha, espaços) fica onde estava (HTML-09).
+    IDs não mudam, então os links do set list e do índice continuam válidos.
+    Página auxiliar no meio das partituras bloqueia, para não separá-la do
+    contexto em que foi posta.
+    """
+    secoes = doc.secoes
+    posicoes = [i for i, s in enumerate(secoes) if s.papel is Papel.PARTITURA]
+    if not posicoes:
+        return doc
+    a, b = posicoes[0], posicoes[-1]
+    intrusas = [secoes[i].attrs.get("id", "?") for i in range(a, b + 1) if i not in posicoes]
+    if intrusas:
+        raise Inconsistencia(
+            "página não-partitura entre as partituras "
+            f"({', '.join(intrusas)}); a ordem do set list não pode ser aplicada ao HTML"
+        )
+
+    blocos: dict[str, list[str]] = {}
+    for i in posicoes:
+        grupo = secoes[i].attrs.get("data-group", "")
+        if blocos and grupo in blocos and grupo != list(blocos)[-1]:
+            raise Inconsistencia(f"grupo {grupo}: páginas não consecutivas (MULTI-02)")
+        blocos.setdefault(grupo, []).append(doc.texto[secoes[i].inicio : secoes[i].fim])
+
+    ordem = ordem_pelo_setlist(grupos_setlist, list(blocos))
+    if ordem == list(blocos):
+        return doc
+    textos = [t for g in ordem for t in blocos[g]]
+    partes: list[str] = []
+    for k, i in enumerate(range(a, b + 1)):
+        partes.append(textos[k])
+        if i < b:
+            partes.append(doc.texto[secoes[i].fim : secoes[i + 1].inicio])
+    return doc.substituir(secoes[a].inicio, secoes[b].fim, "".join(partes))
 
 
 def reconstruir_setlist(
@@ -83,10 +143,12 @@ def reconstruir_setlist(
 ) -> tuple[Documento, RelatorioSetlist]:
     """Regenera o set list como texto HTML com links (SET-02 a SET-06, SET-09).
 
-    Sem `titulos`, mantém os itens atuais e as ligações já declaradas. Com
-    `titulos`, substitui o set list inteiro, resolvendo cada nome por
-    correspondência; ambiguidade interrompe (NOM-04).
+    Sem `titulos`, mantém os itens atuais e as ligações já declaradas, sem mexer
+    na ordem das partituras. Com `titulos`, substitui o set list inteiro,
+    resolvendo cada nome por correspondência (ambiguidade interrompe, NOM-04), e
+    reordena as partituras do HTML na ordem do set list (SET-10).
     """
+    reordenar = titulos is not None
     secao = doc.secao(Papel.SETLIST)
     if secao is None:
         if titulos is not None:
@@ -119,6 +181,11 @@ def reconstruir_setlist(
 
     inicio = secao.inicio + len(secao.abertura)
     novo = doc.substituir(inicio, inicio + len(secao.corpo), render.corpo_setlist(itens_html))
+    if reordenar:
+        antes = [m.grupo for m in repertorio.musicas]
+        novo = ordenar_pelo_setlist(novo, [r.item.grupo for r in resolucoes])
+        relatorio.ordem_html = [m.grupo for m in novo.repertorio().musicas]
+        relatorio.reordenado = relatorio.ordem_html != antes
     return novo, relatorio
 
 
@@ -384,6 +451,8 @@ __all__ = [
     "RelatorioSetlist",
     "gravar_musica",
     "gravar_versao_template",
+    "ordem_pelo_setlist",
+    "ordenar_pelo_setlist",
     "reconstruir_indice",
     "reconstruir_setlist",
 ]

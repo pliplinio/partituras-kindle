@@ -208,7 +208,11 @@ def gerar(estado: Estado, setlist_texto: str | None = None, conversor=None) -> d
             estado.dados["setlist"] = (
                 f"{rel.itens} itens, {rel.links} links, {len(rel.ausentes)} sem partitura"
             )
+            estado.dados["html_reordenado"] = rel.reordenado
         r = gerar_candidato(html, estado.trabalho, plano["nome_pdf"], conversor)
+        if setlist_texto is not None and not r.plano.segue_ordem_do_html:  # SET-11
+            r.candidato.unlink(missing_ok=True)
+            raise Inconsistencia("o PDF não segue a ordem do HTML depois de aplicar o set list")
         m = manifesto(r.candidato)
         d = delta(m, _anterior(estado))
         alertas = pre_validar(r.candidato, r.plano)

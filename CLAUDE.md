@@ -21,6 +21,10 @@ Instruções para o Claude ao trabalhar neste repositório.
 - **Download do Drive pelo conector** devolve o arquivo em base64 no contexto: inviável para HTMLs de 5 a 7 MB. Ler e gravar pela pasta sincronizada.
 - **Quebras de linha CRLF:** os HTMLs canônicos usam CRLF. Ler e gravar em bytes; `read_text`/`write_text` convertem as quebras e alteram o arquivo inteiro.
 - **Conversão HTML → PDF:** WeasyPrint gerou 106 páginas em vez de 28 no Skaravana. Usar só Chromium headless com o tamanho de página do template.
+- **Espelho em `/mnt/user-data/outputs`:** essa pasta é um disco de rede (rclone) que troca o ID
+  (inode) do arquivo a cada gravação, mesmo reescrevendo no lugar. A checagem de HTML-08 em
+  `promover` bloqueia. Achado em 29/11/2026. Montar o espelho em disco local e usar `outputs`
+  só para o `device_commit_files`.
 - **Biblioteca Kindle:** a Amazon não sobrescreve documentos de mesmo nome. A limpeza de versões antigas é feita em `amazon.com.br`, página "Gerencie seu conteúdo e dispositivos", no navegador do app, com a lista confirmada pelo usuário antes de excluir.
 
 ## Como atender um pedido (operação)
@@ -30,9 +34,11 @@ shell do dispositivo; ela é lida e gravada pelas ferramentas de arquivo do disp
 
 1. `partituras iniciar --trabalho T [--pedido <horário do pedido>] [--sem-envio]`, antes de
    qualquer leitura da pasta (TMP-01).
-2. Trazer da pasta, com `device_stage_files`, o HTML da fanfarra, os PDFs dela e
-   `automacao/manifestos/<último PDF>.manifest.json`, e montar o espelho em
-   `/mnt/user-data/outputs/partituras_claude` com esses mesmos nomes. Uma listagem só (FLX-01).
+2. Trazer da pasta, com `device_stage_files`, o HTML da fanfarra, os PDFs dela,
+   `automacao/manifestos/<último PDF>.manifest.json` e `automacao/historico_execucoes.jsonl`,
+   e montar o espelho em disco local (ex.: `/home/claude/espelho/partituras_claude`) com esses
+   mesmos nomes. Uma listagem só (FLX-01). Nunca montar o espelho em `/mnt/user-data/outputs`
+   (ver "Limites do ambiente").
 3. `partituras preparar --trabalho T --pasta <espelho> --fanfarra <Nome>`.
 4. Set list novo ou geração integral: `partituras gerar --trabalho T [--setlist arquivo.txt]`.
    Troca de música: `partituras substituir --trabalho T --pasta <espelho> --musica "<Nome>"
@@ -41,7 +47,8 @@ shell do dispositivo; ela é lida e gravada pelas ferramentas de arquivo do disp
    alerta aberta sozinha). No template overlay, conferir também os cinco itens de LAY-07.
    Registrar com `partituras aprovar --trabalho T --inspecionadas <páginas>
    [--achado N:descrição]`. Achado reprova; corrigir e gerar de novo.
-6. `partituras promover --trabalho T --pasta <espelho>`. Depois, gravar na pasta real na
+6. `partituras promover --trabalho T --pasta <espelho>`. Depois, copiar do espelho para
+   `/mnt/user-data/outputs/` só os arquivos a gravar e, de lá, gravar na pasta real na
    ordem de PRO-03 com `device_commit_files`: HTML (se mudou, com `expectedMtimeMs`) →
    PDF novo → reler com `device_stage_files` e conferir o SHA-256 com o inspecionado →
    manifesto.

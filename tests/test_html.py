@@ -13,6 +13,7 @@ from partituras.html.edicao import (
     PedidoMusica,
     gravar_musica,
     gravar_versao_template,
+    ordenar_pelo_setlist,
     reconstruir_indice,
     reconstruir_setlist,
     sha256_imagem_incorporada,
@@ -108,6 +109,81 @@ def test_setlist_segue_a_ordem_informada(html_basico):
     assert [i.titulo for i in itens] == titulos
     assert [i.posicao for i in itens] == [1, 2, 3, 4]
     assert rel.links == 4
+
+
+CANONICA = ["coisa-no-5", "garden-of-love", "ska-paralamas", "skaravan", "simmer-down"]
+
+
+def _grupos(doc: Documento) -> list[str]:
+    return [m.grupo for m in doc.repertorio().musicas]
+
+
+def _secoes(doc: Documento) -> list[str]:
+    return [doc.texto[s.inicio : s.fim] for s in doc.secoes]
+
+
+def test_setlist_reordena_as_partituras_no_html():
+    """SET-10: set list primeiro (repetição uma vez só), depois os demais na ordem anterior."""
+    doc = Documento.de_bytes(construir_html(setlist=[]))
+    assert _grupos(doc) == CANONICA
+    ids_antes = {m.grupo: m.paginas for m in doc.repertorio().musicas}
+    novo, rel = reconstruir_setlist(doc, ["Simmer Down", "Garden of Love", "Simmer Down"])
+    esperado = ["simmer-down", "garden-of-love", "coisa-no-5", "ska-paralamas", "skaravan"]
+    assert _grupos(novo) == esperado
+    assert rel.reordenado and rel.ordem_html == esperado
+    # IDs e partes não mudam; a multipágina continua junta e na ordem (MULTI-02).
+    assert {m.grupo: m.paginas for m in novo.repertorio().musicas} == ids_antes
+    # Os links do set list continuam apontando para a primeira página do grupo (SET-04).
+    assert [i.grupo for i in novo.itens_setlist()] == ["simmer-down", "garden-of-love"] + [
+        "simmer-down"
+    ]
+    assert novo.repertorio().musica("simmer-down").primeira_pagina == ids_antes["simmer-down"][0]
+
+
+@pytest.mark.parametrize("quebra", ["\n", "\r\n"])
+def test_reordenacao_move_secoes_inteiras_e_preserva_o_resto(quebra):
+    """SET-10 com HTML-09: cada section intacta, texto fora das partituras e CRLF iguais."""
+    doc = Documento.de_bytes(construir_html(setlist=["Skaravan"], quebra=quebra))
+    base = ordenar_pelo_setlist(doc, CANONICA)
+    assert _grupos(base) == CANONICA
+    novo = ordenar_pelo_setlist(base, ["skaravan", "garden-of-love"])
+    assert _grupos(novo) == ["skaravan", "garden-of-love", "coisa-no-5", "ska-paralamas"] + [
+        "simmer-down"
+    ]
+    assert sorted(_secoes(novo)) == sorted(_secoes(base))
+    primeira = base.secoes[2].inicio
+    ultima = base.secoes[-1].fim
+    assert novo.texto[:primeira] == base.texto[:primeira]
+    assert novo.texto[ultima:] == base.texto[ultima:]
+    assert len(novo.texto) == len(base.texto)
+    assert novo.texto.count("\r\n") == base.texto.count("\r\n")
+
+
+def test_set_list_na_ordem_do_html_nao_muda_nada():
+    """SET-10: já na ordem, a reordenação devolve os mesmos bytes."""
+    doc = Documento.de_bytes(construir_html(setlist=["Coisa Nº 5", "Garden of Love"]))
+    assert ordenar_pelo_setlist(doc, ["coisa-no-5", "garden-of-love"]).texto == doc.texto
+
+
+def test_regenerar_setlist_sem_titulos_nao_reordena():
+    """SET-10: só a aplicação de um set list novo reordena; regenerar o atual não."""
+    doc = Documento.de_bytes(construir_html(setlist=["Simmer Down"]))
+    fora_de_ordem = ordenar_pelo_setlist(doc, CANONICA)
+    novo, rel = reconstruir_setlist(fora_de_ordem)
+    assert _grupos(novo) == CANONICA
+    assert not rel.reordenado
+
+
+def test_pagina_auxiliar_entre_partituras_bloqueia_reordenacao():
+    """SET-10: página não-partitura no meio das partituras bloqueia."""
+    doc = Documento.de_bytes(construir_html(setlist=[], auxiliar=True))
+    aux = doc.secoes[-1]
+    texto_aux = doc.texto[aux.inicio : aux.fim]
+    sem_aux = doc.substituir(aux.inicio, aux.fim, "")
+    alvo = sem_aux.secoes[3].inicio
+    meio = sem_aux.substituir(alvo, alvo, texto_aux + "\n")
+    with pytest.raises(Inconsistencia, match="entre as partituras"):
+        reconstruir_setlist(meio, ["Simmer Down"])
 
 
 def test_setlist_sem_partitura_fica_visivel_sem_link(html_basico):

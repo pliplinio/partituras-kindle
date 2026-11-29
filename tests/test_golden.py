@@ -115,6 +115,9 @@ def test_07_setlist_reordenado(estados, tmp_path):
         ("Doria", 1), ("Doria", 2),
     ]  # fmt: skip
     assert r.plano.preservadas == ["doria"]
+    # SET-10, SET-11: o HTML já está na ordem do set list e o PDF segue o HTML.
+    assert [m.grupo for m in doc.repertorio().musicas] == ["lidio", "frigia", "jonia", "doria"]
+    assert r.plano.ordem_crua == list(range(len(r.plano.paginas)))
 
 
 def test_08_repeticao_multipagina(estados, tmp_path):
