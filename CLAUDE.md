@@ -27,6 +27,35 @@ Instruções para o Claude ao trabalhar neste repositório.
   só para o `device_commit_files`.
 - **Biblioteca Kindle:** a Amazon não sobrescreve documentos de mesmo nome. A limpeza de versões antigas é feita em `amazon.com.br`, página "Gerencie seu conteúdo e dispositivos", no navegador do app, com a lista confirmada pelo usuário antes de excluir.
 
+## Partituras no MuseScore (edição direta)
+
+O usuário autorizou (24/12/2026) abrir o MuseScore Studio 4 instalado no computador dele e
+alterar diretamente os arquivos `.mscz` das fanfarras, quando ele pedir uma alteração.
+
+| Fanfarra | Pasta dos `.mscz` |
+| --- | --- |
+| Skaravana | `G:\Meu Drive\Tuba\Skaravana\Skaravana Musescore` |
+| Xamego | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Xamego\Xamego Musescore` |
+| Fanfarock | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Fanfarock_\Musescore Fanfarock` |
+
+- Em cada conversa nova, pedir acesso às pastas necessárias (`device_request_folder_access`) e,
+  se for usar o programa, ao "MuseScore Studio 4" (`computer_resolve_access` e
+  `computer_request_access`). A aprovação vale só para aquela conversa.
+- As pastas em `C:` montam no shell do dispositivo. A da Skaravana, em `G:`, não monta: usar
+  `device_stage_files` e `device_commit_files` com `expectedMtimeMs`.
+- Há várias versões da mesma música (`original`, `tuba`, `resumo`, `EDIT`, `v2`). Se o pedido não
+  deixar claro qual arquivo alterar, perguntar.
+- Dois caminhos: pela tela do MuseScore, ou no `.mscx` dentro do `.mscz` (é um ZIP). As partes
+  ficam em `Excerpts/` com `.mscx` próprio: uma mudança de notas precisa valer na grade e na parte.
+- Antes de gravar no arquivo por fora do MuseScore, conferir que ele não está aberto no programa;
+  se estiver, o usuário pode sobrescrever a alteração ao salvar. Não fechar nem salvar partitura
+  que o usuário deixou aberta sem ele pedir.
+- Antes da primeira alteração, guardar uma cópia do original em `old/`, na mesma pasta. Não mexer
+  em `.mscbackup`, que é do próprio MuseScore.
+- Depois de alterar, abrir no MuseScore e conferir o resultado na tela antes de dar por concluído.
+- Alterar o `.mscz` não atualiza o HTML nem o PDF do Kindle. Isso é outro pedido e segue
+  "Como atender um pedido".
+
 ## Como atender um pedido (operação)
 
 O código exige Python 3.13 e roda neste ambiente (contêiner). A pasta `G:` não monta no
