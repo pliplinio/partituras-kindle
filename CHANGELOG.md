@@ -3,6 +3,17 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-24
+
+### Adicionado
+
+- Comando `partituras musescore-sistemas`: deixa uma parte ou a grade de um `.mscz` com o mesmo
+  número de compassos por sistema, gravando os mesmos bloqueios do MuseScore 4.7 (MSC-01 a
+  MSC-05). Conferido com o "Ska paralamas" ajustado pela tela do MuseScore.
+- `CLAUDE.md`: pastas das partituras do MuseScore, autorização permanente de acesso e a prática
+  de documentar e automatizar cada tarefa concluída com sucesso.
+- `docs/tarefas_musescore.md`: registro das tarefas feitas no MuseScore.
+
 ## [0.7.1] - 2026-11-29
 
 ### Corrigido

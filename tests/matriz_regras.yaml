@@ -656,6 +656,26 @@ regras:
       - test_matriz_regras.py::test_regras_e_matriz_coincidem
       - test_matriz_regras.py::test_regras_da_etapa_atual_tem_testes
       - test_matriz_regras.py::test_testes_citados_existem
+  MSC-01:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_so_a_parte_pedida_muda
+  MSC-02:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_pausa_multicompasso_conta_como_um
+  MSC-03:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_divisao_desigual_e_bloqueada
+  MSC-04:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_bloqueios_iguais_aos_do_musescore
+  MSC-05:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_quebra_de_linha_sai_e_de_pagina_bloqueia
   VER-01:
     etapa: 1
     testes: 

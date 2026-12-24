@@ -10,6 +10,11 @@ Fluxo de uma execução (o diretório de trabalho guarda o estado entre passos):
     partituras promover  --trabalho T --pasta P
     partituras kindle    --trabalho T --metodo M --resultado sucesso|erro [--mensagem X]
     partituras finalizar --trabalho T [--pasta P]
+
+Edição de partituras do MuseScore (não usa diretório de trabalho):
+
+    partituras musescore-sistemas --arquivo A.mscz --saida B.mscz [--parte Tuba]
+                                  (--sistemas 6 | --compassos 5)
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ from partituras.adaptadores.pasta_local import PastaLocal
 from partituras.casos_de_uso import executar
 from partituras.dominio.erros import ErroPartituras
 from partituras.dominio.kindle import Metodo
+from partituras.musescore import sistemas
 from partituras.version import __version__
 
 
@@ -84,6 +90,14 @@ def construir_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("finalizar", help="grava histórico e relatório e encerra o cronômetro")
     p.add_argument("--trabalho", type=Path, required=True)
     p.add_argument("--pasta", type=Path)
+
+    p = sub.add_parser("musescore-sistemas", help="mesmo número de compassos por sistema num .mscz")
+    p.add_argument("--arquivo", type=Path, required=True)
+    p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
+    p.add_argument("--parte", default="", help="nome da parte (ex.: Tuba); sem isso, a grade")
+    grupo = p.add_mutually_exclusive_group(required=True)
+    grupo.add_argument("--sistemas", type=int, help="quantidade de sistemas (divisão exata)")
+    grupo.add_argument("--compassos", type=int, help="compassos por sistema")
     return parser
 
 
@@ -91,6 +105,14 @@ def executar_comando(args: argparse.Namespace) -> object:
     if args.comando == "iniciar":
         executar.iniciar(args.trabalho, args.pedido, args.sem_envio)
         return {"iniciado": str(args.trabalho)}
+    if args.comando == "musescore-sistemas":
+        return sistemas.ajustar_arquivo(
+            args.arquivo,
+            args.saida,
+            args.parte,
+            compassos=args.compassos,
+            sistemas=args.sistemas,
+        )
     estado = executar.Estado.abrir(args.trabalho)
     if args.comando == "preparar":
         acoes = {"gravar_html", "criar_pdf", "ler_confirmar"}

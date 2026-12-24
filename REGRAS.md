@@ -219,6 +219,14 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [TST-04] A referência golden só é promovida com aprovação visual explícita; a execução normal nunca a altera, nem para mascarar regressão.
 - [TST-05] Toda regra deste arquivo tem pelo menos um teste na matriz antes do fim da etapa indicada para ela.
 
+## MSC — Partituras no MuseScore
+
+- [MSC-01] **(novo)** A edição de um `.mscz` pelo código gera um arquivo novo; a entrada nunca é alterada e um arquivo existente nunca é sobrescrito. Só a parte pedida muda.
+- [MSC-02] **(novo)** Na contagem de compassos por sistema, a pausa multicompasso conta como um compasso, como aparece na página.
+- [MSC-03] **(novo)** Pedido por quantidade de sistemas exige divisão exata; se os compassos visíveis não se dividirem igualmente, bloquear e perguntar.
+- [MSC-04] **(novo)** Os sistemas são fixados com os mesmos bloqueios (`SystemLocks`) do comando Formatar > Compassos por sistema do MuseScore; o resto do XML não muda.
+- [MSC-05] **(novo)** Quebras de sistema antigas são removidas, porque os bloqueios as substituem. Quebra de página ou de seção bloqueia o ajuste.
+
 ## VER — Versão do código
 
 - [VER-01] O código usa versão semântica `MAJOR.MINOR.PATCH`, declarada em `src/partituras/version.py` e exibida por `partituras --version`.
