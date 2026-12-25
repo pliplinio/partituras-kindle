@@ -35,3 +35,38 @@ reposiciona textos: abrir o resultado no MuseScore e conferir.
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
 | 24/12/2026 | Skaravana, `Ska paralamas.mscz`, parte Tuba | 30 compassos visíveis, 6 sistemas de 5; texto do rodapé movido 13 espaços para a esquerda |
+
+## Imagem ou PDF de partitura para arquivo do MuseScore
+
+**Pedido típico:** "transforme este PDF em um arquivo MuseScore e confira se está fiel".
+
+**Passos**
+
+1. Ampliar a imagem e transcrever as notas para texto (leitura visual, não automatizada). Uma linha
+   por sistema, `|` entre compassos: `A2/4` (lá 2, semínima), `B2/4.` (pontuada), `r/8` (pausa),
+   `E3/8~` (ligada à próxima; `~v` curva por baixo, `~^` por cima). Alturas de som real, em que a
+   linha inferior da clave de fá é `G2`.
+2. Trazer o estilo `C:\Program Files\MuseScore 4\styles\estilo kindle musescore v4.mss`.
+3. Criar o arquivo (já confere o que gravou):
+
+```
+partituras musescore-criar --transcricao T.txt --estilo estilo.mss --saida Musica.mscz \
+  --titulo "Música" [--formula 4/4] [--armadura 0] [--ocultar-formula] [--preencher-ultimo]
+```
+
+4. Gravar na pasta do usuário, abrir no MuseScore e comparar com o original: sistemas, hastes,
+   barras de colcheia, lado das ligaduras, barra final e largura do último sistema.
+5. Conferir as alturas por um segundo meio: medir na imagem a posição das cabeças de nota em relação
+   às linhas da pauta e comparar com o arquivo. Pedaços de barra de colcheia aparecem como falsas
+   notas agudas.
+
+`partituras musescore-conferir` repete a comparação depois que o arquivo for editado ou salvo.
+
+**Limites:** uma pauta, uma voz, uma nota por vez, um ponto de aumento; sem quiálteras, repetições,
+casas, dinâmicas, articulações nem textos. Isso precisa ser incluído no MuseScore ou no comando.
+
+**Execuções**
+
+| Data | Arquivo | Resultado |
+| --- | --- | --- |
+| 25/12/2026 | imagem sem título, `Partitura sem titulo - Tuba.mscz` | 27 compassos, 6 sistemas (4, 4, 5, 5, 5, 4), 117 notas, 8 ligaduras; igual ao original no MuseScore 4.7.6 |

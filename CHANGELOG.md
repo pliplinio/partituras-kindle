@@ -3,6 +3,14 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-25
+
+### Adicionado
+
+- Comandos `partituras musescore-criar` e `partituras musescore-conferir`: criam um `.mscz` de
+  uma pauta (tuba, clave de fá) a partir de uma transcrição em texto e comparam o arquivo com ela
+  (MSC-06 a MSC-08). Resultado aberto e conferido no MuseScore 4.7.6.
+
 ## [0.8.0] - 2026-12-24
 
 ### Adicionado
