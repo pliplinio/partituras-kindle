@@ -18,6 +18,7 @@ DEPENDENCIAS_PERMITIDAS = {
     "dominio": set(),
     "html": {"dominio"},
     "pdf": {"dominio"},
+    "musescore": {"dominio"},
     "adaptadores": {"dominio", "casos_de_uso"},
     "casos_de_uso": {"dominio", "html", "pdf", "adaptadores"},
 }

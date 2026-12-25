@@ -27,6 +27,56 @@ Instruções para o Claude ao trabalhar neste repositório.
   só para o `device_commit_files`.
 - **Biblioteca Kindle:** a Amazon não sobrescreve documentos de mesmo nome. A limpeza de versões antigas é feita em `amazon.com.br`, página "Gerencie seu conteúdo e dispositivos", no navegador do app, com a lista confirmada pelo usuário antes de excluir.
 
+## Partituras no MuseScore (edição direta)
+
+O usuário autorizou em caráter permanente (24/12/2026), para este projeto, o acesso às pastas
+abaixo e ao MuseScore Studio 4 instalado no computador dele, para alterar diretamente os `.mscz`
+das fanfarras quando ele pedir uma alteração. Não perguntar no chat se pode acessar.
+
+| Fanfarra | Pasta dos `.mscz` |
+| --- | --- |
+| Skaravana | `G:\Meu Drive\Tuba\Skaravana\Skaravana Musescore` |
+| Xamego | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Xamego\Xamego Musescore` |
+| Fanfarock | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Fanfarock_\Musescore Fanfarock` |
+
+- O app ainda mostra os próprios avisos de permissão em cada conversa. Acioná-los direto, logo no
+  início: `device_request_folder_access` para as pastas e `computer_resolve_access` +
+  `computer_request_access` para o "MuseScore Studio 4". Menus, atalhos e digitação exigem também
+  `computer_request_full_control`; devolver a tela ao terminar.
+- Os botões do mouse estão invertidos no Windows dele: no controle de tela, `right_click` faz o
+  clique principal e `left_click` abre o menu de contexto (visto em 24/12/2026). Conferir no
+  primeiro clique.
+- As pastas em `C:` montam no shell do dispositivo. A da Skaravana, em `G:`, não monta: usar
+  `device_stage_files` e `device_commit_files` com `expectedMtimeMs`.
+- Há várias versões da mesma música (`original`, `tuba`, `resumo`, `EDIT`, `v2`). Se o pedido não
+  deixar claro qual arquivo alterar, perguntar.
+- Dois caminhos: pela tela do MuseScore, ou no `.mscx` dentro do `.mscz` (é um ZIP). As partes
+  ficam em `Excerpts/` com `.mscx` próprio: uma mudança de notas precisa valer na grade e na parte.
+- Antes de gravar no arquivo por fora do MuseScore, conferir que ele não está aberto no programa;
+  se estiver, fazer a alteração pela tela, senão o usuário pode sobrescrevê-la ao salvar. Não
+  fechar nem salvar outras partituras que ele deixou abertas.
+- Um `*` na aba indica alteração dele ainda não salva; salvar a tarefa grava as duas. Comparar o
+  arquivo salvo com a cópia em `old/` e dizer o que era dele.
+- Antes da primeira alteração, guardar uma cópia do original em `old/`, na mesma pasta. Não mexer
+  em `.mscbackup`, que é do próprio MuseScore.
+- Depois de alterar, abrir no MuseScore e conferir o resultado na tela antes de dar por concluído.
+- Tarefas já resolvidas, com o comando que as repete: `docs/tarefas_musescore.md`. Consultar antes
+  de começar.
+- Alterar o `.mscz` não atualiza o HTML nem o PDF do Kindle. Isso é outro pedido e segue
+  "Como atender um pedido".
+
+## Depois de cada tarefa bem-sucedida
+
+Pedido do usuário (24/12/2026): toda tarefa concluída com sucesso fica documentada e, se possível,
+automatizada, para ser repetida da próxima vez.
+
+1. Registrar a tarefa em `docs/tarefas_musescore.md` (ou no documento da área): pedido, passos que
+   funcionaram, conferência e execução.
+2. Se der para automatizar, criar o comando em `src/partituras`, com regra, matriz e testes, e
+   conferir a saída contra o resultado que o usuário recebeu.
+3. Se não der, registrar o motivo e o caminho manual.
+4. Tudo por PR, conforme "Convenções".
+
 ## Como atender um pedido (operação)
 
 O código exige Python 3.13 e roda neste ambiente (contêiner). A pasta `G:` não monta no

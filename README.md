@@ -11,6 +11,7 @@ compartilham arquivos.
 
 - [`REGRAS.md`](REGRAS.md): regras de negócio numeradas. É a referência de comportamento.
 - [`CLAUDE.md`](CLAUDE.md): o que é específico de operar este projeto pelo Claude.
+- [`docs/tarefas_musescore.md`](docs/tarefas_musescore.md): tarefas no MuseScore já executadas e como repeti-las.
 - [`tests/matriz_regras.yaml`](tests/matriz_regras.yaml): cada regra, a etapa em que precisa de teste e os testes que a cobrem.
 - [`CHANGELOG.md`](CHANGELOG.md): mudanças por versão.
 
@@ -20,6 +21,7 @@ compartilham arquivos.
 src/partituras/
   dominio/       modelos, nomes, plano de sequência, versionamento (código puro)
   html/          leitura e edição do HTML canônico
+  musescore/     edição de arquivos .mscz
   pdf/           conversão, materialização, links, gates, fingerprint
   adaptadores/   armazenamento, Kindle, relógio, histórico
   casos_de_uso/  um módulo por pedido do usuário
