@@ -676,6 +676,22 @@ regras:
     etapa: 7
     testes: 
       - test_musescore.py::test_quebra_de_linha_sai_e_de_pagina_bloqueia
+  MSC-06:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_transcricao_invalida_bloqueia
+  MSC-07:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_criar_embute_estilo_e_sistemas
+  MSC-08:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_conferir_acusa_diferenca
+  MSC-09:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_ritornellos_tocam_os_mesmos_compassos
   VER-01:
     etapa: 1
     testes: 

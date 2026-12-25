@@ -15,6 +15,11 @@ Edição de partituras do MuseScore (não usa diretório de trabalho):
 
     partituras musescore-sistemas --arquivo A.mscz --saida B.mscz [--parte Tuba]
                                   (--sistemas 6 | --compassos 5)
+    partituras musescore-criar --transcricao T.txt --estilo E.mss --saida B.mscz --titulo "..."
+                               [--formula 4/4] [--armadura 0] [--ocultar-formula]
+                               [--preencher-ultimo]
+    partituras musescore-conferir --transcricao T.txt --arquivo B.mscz [--formula 4/4]
+    partituras musescore-ritornellos --arquivo A.mscz --saida B.mscz --titulo "..."
 """
 
 from __future__ import annotations
@@ -23,13 +28,14 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from fractions import Fraction
 from pathlib import Path
 
 from partituras.adaptadores.pasta_local import PastaLocal
 from partituras.casos_de_uso import executar
 from partituras.dominio.erros import ErroPartituras
 from partituras.dominio.kindle import Metodo
-from partituras.musescore import sistemas
+from partituras.musescore import sistemas, transcricao
 from partituras.version import __version__
 
 
@@ -40,6 +46,14 @@ def paginas(texto: str) -> list[int]:
         inicio, _, fim = parte.partition("-")
         saida += range(int(inicio), int(fim or inicio) + 1)
     return saida
+
+
+def formula_de_compasso(texto: str) -> tuple[int, int]:
+    """`4/4` → (4, 4)."""
+    cima, baixo = (int(n) for n in texto.split("/"))
+    if cima < 1 or baixo not in (1, 2, 4, 8, 16, 32):
+        raise ValueError(texto)
+    return cima, baixo
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -98,6 +112,24 @@ def construir_parser() -> argparse.ArgumentParser:
     grupo = p.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--sistemas", type=int, help="quantidade de sistemas (divisão exata)")
     grupo.add_argument("--compassos", type=int, help="compassos por sistema")
+
+    p = sub.add_parser("musescore-criar", help="cria um .mscz de tuba a partir de uma transcrição")
+    p.add_argument("--transcricao", type=Path, required=True)
+    p.add_argument("--estilo", type=Path, required=True, help="arquivo .mss a embutir")
+    p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
+    p.add_argument("--titulo", required=True)
+    p.add_argument("--formula", type=formula_de_compasso, default=(4, 4))
+    p.add_argument("--armadura", type=int, default=0, help="sustenidos (+) ou bemóis (-)")
+    p.add_argument("--ocultar-formula", action="store_true", help="fórmula invisível na página")
+    p.add_argument("--preencher-ultimo", action="store_true", help="último sistema até a margem")
+    p = sub.add_parser("musescore-ritornellos", help="versão nova com trechos iguais em ritornello")
+    p.add_argument("--arquivo", type=Path, required=True)
+    p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
+    p.add_argument("--titulo", required=True)
+    p = sub.add_parser("musescore-conferir", help="compara um .mscz com a transcrição")
+    p.add_argument("--transcricao", type=Path, required=True)
+    p.add_argument("--arquivo", type=Path, required=True)
+    p.add_argument("--formula", type=formula_de_compasso, default=(4, 4))
     return parser
 
 
@@ -113,6 +145,24 @@ def executar_comando(args: argparse.Namespace) -> object:
             compassos=args.compassos,
             sistemas=args.sistemas,
         )
+    if args.comando == "musescore-ritornellos":
+        return transcricao.criar_com_ritornellos(args.arquivo, args.saida, titulo=args.titulo)
+    if args.comando in ("musescore-criar", "musescore-conferir"):
+        texto = args.transcricao.read_text(encoding="utf-8")
+        esperado = transcricao.ler_transcricao(texto, Fraction(*args.formula))
+        if args.comando == "musescore-conferir":
+            return transcricao.conferir(esperado, args.arquivo)
+        transcricao.criar(
+            esperado,
+            args.saida,
+            args.estilo,
+            titulo=args.titulo,
+            formula=args.formula,
+            armadura=args.armadura,
+            mostrar_formula=not args.ocultar_formula,
+            preencher_ultimo=args.preencher_ultimo,
+        )
+        return transcricao.conferir(esperado, args.saida)
     estado = executar.Estado.abrir(args.trabalho)
     if args.comando == "preparar":
         acoes = {"gravar_html", "criar_pdf", "ler_confirmar"}
