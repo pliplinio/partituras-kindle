@@ -229,6 +229,7 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [MSC-06] **(novo)** Partitura criada de imagem ou PDF parte de uma transcrição em texto. Compasso que não soma a fórmula, figura desconhecida ou ligadura sem nota de mesma altura bloqueiam; o código não completa nem corrige.
 - [MSC-07] **(novo)** A partitura criada embute o estilo Kindle do usuário e mantém os sistemas do original com `SystemLocks`. O que não aparece no original (ex.: fórmula de compasso) fica oculto na página.
 - [MSC-08] **(novo)** O arquivo gravado é relido e comparado com a transcrição, compasso a compasso (altura, duração, pausas, ligaduras e sistemas). Isso não substitui comparar com a imagem original.
+- [MSC-09] **(novo)** A versão com ritornellos é um arquivo novo. Só trechos seguidos e idênticos viram ritornello, com o mínimo de compassos escritos; acima de duas vezes, a quantidade aparece (ex.: `4x`). Desdobrada, ela tem de tocar os mesmos compassos do original; se não tocar, bloqueia.
 
 ## VER — Versão do código
 

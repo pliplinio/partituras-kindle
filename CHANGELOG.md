@@ -10,6 +10,8 @@ versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - Comandos `partituras musescore-criar` e `partituras musescore-conferir`: criam um `.mscz` de
   uma pauta (tuba, clave de fá) a partir de uma transcrição em texto e comparam o arquivo com ela
   (MSC-06 a MSC-08). Resultado aberto e conferido no MuseScore 4.7.6.
+- Comando `partituras musescore-ritornellos`: gera uma versão nova com os trechos seguidos iguais
+  escritos uma vez, em ritornello, e confere que ela toca os mesmos compassos (MSC-09).
 
 ## [0.8.0] - 2026-12-24
 

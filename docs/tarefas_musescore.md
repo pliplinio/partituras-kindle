@@ -69,4 +69,22 @@ casas, dinâmicas, articulações nem textos. Isso precisa ser incluído no Muse
 
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
-| 25/12/2026 | imagem sem título, `Partitura sem titulo - Tuba.mscz` | 27 compassos, 6 sistemas (4, 4, 5, 5, 5, 4), 117 notas, 8 ligaduras; igual ao original no MuseScore 4.7.6 |
+| 25/12/2026 | imagem de Skalloween, `Skalloween Tuba.mscz` | 27 compassos, 6 sistemas (4, 4, 5, 5, 5, 4), 117 notas, 8 ligaduras; igual ao original no MuseScore 4.7.6 |
+
+## Versão com ritornellos
+
+**Pedido típico:** "gere uma versão com o máximo de ritornellos, para eu ver as partes comuns".
+
+```
+partituras musescore-ritornellos --arquivo Musica.mscz --saida "Musica Ritornello.mscz" --titulo "..."
+```
+
+Cada ritornello começa num sistema próprio. O comando confere que a versão nova toca os mesmos
+compassos. Tem os mesmos limites da seção anterior e não cria casas 1 e 2. Depois, abrir no MuseScore e
+conferir as barras de repetição e o `Nx`.
+
+**Execuções**
+
+| Data | Arquivo | Resultado |
+| --- | --- | --- |
+| 25/12/2026 | `Skalloween Tuba Ritornello.mscz` | de 27 para 11 compassos: 3 de introdução, 4 (2x) e 4 (4x) |

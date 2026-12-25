@@ -74,3 +74,42 @@ def test_comandos(tmp_path: Path, estilo: Path, capsys):
     assert main([*criar, "--titulo", "Nova"]) == 0
     assert json.loads(capsys.readouterr().out)["compassos_por_sistema"] == [2, 3]
     assert main(["musescore-conferir", *comum, "--arquivo", str(saida)]) == 0
+
+
+A, B, C, D = "A2/1", "B2/1", "C3/2 r/2", "D3/2 E3/2"
+
+
+@pytest.mark.parametrize(
+    ("ordem", "sistemas", "ritornellos"),
+    [
+        ([A, B, C, B, C, B, C, D], [1, 2, 1], [(1, 2, 3)]),
+        ([A, A, B, C, D, C, D], [1, 1, 2], [(0, 0, 2), (2, 3, 2)]),
+        ([A, B, A, B, A, B, A, B], [2], [(0, 1, 4)]),
+    ],
+)
+def test_ritornellos_tocam_os_mesmos_compassos(
+    tmp_path: Path, estilo: Path, ordem, sistemas, ritornellos
+):
+    origem, saida = tmp_path / "A.mscz", tmp_path / "B.mscz"
+    lido = ler("|".join(ordem))
+    transcricao.criar(lido, origem, estilo, titulo="x")
+    dados = transcricao.criar_com_ritornellos(origem, saida, titulo="y")
+    assert dados["compassos_por_sistema"] == sistemas
+    achados = transcricao.achar_ritornellos(lido[0])[1]
+    assert [(r.inicio, r.fim, r.vezes) for r in achados] == ritornellos
+    assert transcricao.desdobrar(saida) == lido[0]
+
+
+def test_ligadura_nao_atravessa_ritornello():
+    compassos = ler("|".join(["A2/1~"] * 3 + ["A2/1"]))[0]
+    assert transcricao.achar_ritornellos(compassos)[1] == []
+
+
+def test_comando_ritornellos(tmp_path: Path, estilo: Path, capsys):
+    origem, saida = tmp_path / "A.mscz", tmp_path / "B.mscz"
+    transcricao.criar(ler(f"{A}|{B}|{B}|{B}"), origem, estilo, titulo="x")
+    comando = ["musescore-ritornellos", "--arquivo", str(origem), "--titulo", "y"]
+    assert main([*comando, "--saida", str(saida)]) == 0
+    assert json.loads(capsys.readouterr().out)["compassos_escritos"] == 2
+    with zipfile.ZipFile(saida) as z:
+        assert "<text>3x</text>" in z.read("B.mscx").decode()

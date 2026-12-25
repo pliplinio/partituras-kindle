@@ -62,6 +62,15 @@ class Figura:
 Sistemas = list[list[list[Figura]]]
 
 
+@dataclass(frozen=True)
+class Ritornello:
+    """Compassos escritos de `inicio` a `fim` (a partir de 0, inclusive), tocados `vezes` vezes."""
+
+    inicio: int
+    fim: int
+    vezes: int
+
+
 def ler_transcricao(texto: str, compasso: Fraction) -> Sistemas:
     """Lê e valida: todo compasso tem de somar a fórmula, e toda ligadura ter a mesma altura."""
     sistemas: Sistemas = []
@@ -111,7 +120,15 @@ def _local(compassos: int, fracao: Fraction) -> str:
     return f"<location>{dentro}</location>"
 
 
-def _pauta(sistemas: Sistemas, formula: tuple[int, int], armadura: int, mostrar: bool) -> str:
+def _pauta(
+    sistemas: Sistemas,
+    formula: tuple[int, int],
+    armadura: int,
+    mostrar: bool,
+    ritornellos: list[Ritornello],
+) -> str:
+    abre = {r.inicio for r in ritornellos}
+    fecha = {r.fim: r.vezes for r in ritornellos}
     compassos = [c for s in sistemas for c in s]
     todas = [(i, f) for i, c in enumerate(compassos) for f in c]
     inicios, bloqueios, ids = [], [], [_eid() for _ in compassos]
@@ -122,7 +139,9 @@ def _pauta(sistemas: Sistemas, formula: tuple[int, int], armadura: int, mostrar:
             pos += f.valor
     saida, k = ['<Staff id="1">'], 0
     for i, c in enumerate(compassos):
-        saida.append(f"<Measure><eid>{ids[i]}</eid><voice>")
+        marcas = "<startRepeat/>" if i in abre else ""
+        marcas += f"<endRepeat>{fecha[i]}</endRepeat>" if i in fecha else ""
+        saida.append(f"<Measure><eid>{ids[i]}</eid>{marcas}<voice>")
         if i == 0:
             oculta = "" if mostrar else "<visible>0</visible>"
             saida.append(
@@ -152,7 +171,12 @@ def _pauta(sistemas: Sistemas, formula: tuple[int, int], armadura: int, mostrar:
                     f"<pitch>{f.midi}</pitch><tpc>{f.tpc}</tpc></Note></Chord>"
                 )
             k += 1
-        if i == len(compassos) - 1:
+        if fecha.get(i, 0) > 2:
+            saida.append(
+                f"<PlayCountText><playCountCustomText></playCountCustomText><eid>{_eid()}</eid>"
+                f"<style>repeat_play_count</style><text>{fecha[i]}x</text></PlayCountText>"
+            )
+        if i == len(compassos) - 1 and i not in fecha:
             saida.append(f"<BarLine><subtype>end</subtype><eid>{_eid()}</eid></BarLine>")
         saida.append("</voice></Measure>")
     saida.append("</Staff>")
@@ -176,6 +200,7 @@ def criar(
     armadura: int = 0,
     mostrar_formula: bool = True,
     preencher_ultimo: bool = False,
+    ritornellos: list[Ritornello] | None = None,
 ) -> None:
     """Grava uma partitura nova de tuba, em clave de fá, com o estilo dado (MSC-06, MSC-07)."""
     if saida.exists():
@@ -201,7 +226,7 @@ def criar(
 <trackName>Tuba</trackName><instrumentId>brass.tuba</instrumentId><clef>F</clef>
 <Channel><program value="58"/><synti>Fluid</synti></Channel></Instrument>
 </Part>
-{_pauta(sistemas, formula, armadura, mostrar_formula)}
+{_pauta(sistemas, formula, armadura, mostrar_formula, ritornellos or [])}
 </Score>
 </museScore>
 """
@@ -289,4 +314,110 @@ def conferir(esperado: Sistemas, arquivo: Path) -> dict:
         "notas": sum(1 for f in figuras if f.altura),
         "pausas": sum(1 for f in figuras if not f.altura),
         "ligaduras": sum(1 for f in figuras if f.ligada),
+    }
+
+
+def achar_ritornellos(compassos: list[list[Figura]]) -> tuple[Sistemas, list[Ritornello]]:
+    """Escrita com o mínimo de compassos, só com repetições exatas e seguidas (MSC-09).
+
+    Cada ritornello, e cada trecho sem repetição, começa num sistema próprio (até 5 compassos).
+    Uma ligadura nunca atravessa o começo nem o fim de um ritornello.
+    """
+    total = len(compassos)
+    cortado = [False] + [c[-1].ligada for c in compassos]
+    melhor: list[tuple[int, int, int, int]] = [(0, 0, 0, 0)] * (total + 1)
+    for i in range(total - 1, -1, -1):
+        opcoes = [(melhor[i + 1][0] + 1, melhor[i + 1][1], 1, 1)]
+        for n in range(1, (total - i) // 2 + 1):
+            if cortado[i] or cortado[i + n]:
+                continue
+            vezes = 1
+            while compassos[i + vezes * n : i + (vezes + 1) * n] == compassos[i : i + n]:
+                vezes += 1
+                seguinte = melhor[i + vezes * n]
+                opcoes.append((seguinte[0] + n, seguinte[1] + 1, n, vezes))
+        melhor[i] = min(opcoes, key=lambda o: (o[0], o[1], -o[3]))
+    grupos: list[tuple[list[list[Figura]], int]] = []
+    i = 0
+    while i < total:
+        _, _, n, vezes = melhor[i]
+        if vezes == 1 and grupos and grupos[-1][1] == 1:
+            grupos[-1][0].extend(compassos[i : i + n])
+        else:
+            grupos.append((compassos[i : i + n], vezes))
+        i += n * vezes
+    sistemas, ritornellos, escrito = [], [], 0
+    for grupo, vezes in grupos:
+        linhas = -(-len(grupo) // 5)
+        base, sobra = divmod(len(grupo), linhas)
+        k = 0
+        for linha in range(linhas):
+            n = base + (linha < sobra)
+            sistemas.append(grupo[k : k + n])
+            k += n
+        if vezes > 1:
+            ritornellos.append(Ritornello(escrito, escrito + len(grupo) - 1, vezes))
+        escrito += len(grupo)
+    return sistemas, ritornellos
+
+
+def desdobrar(arquivo: Path) -> list[list[Figura]]:
+    """Compassos na ordem em que são tocados, seguindo os ritornellos gravados."""
+    escritos = [c for s in extrair(arquivo) for c in s]
+    with zipfile.ZipFile(arquivo) as z:
+        nome = next(n for n in z.namelist() if n.endswith(".mscx") and "/" not in n)
+        raiz = ElementTree.fromstring(z.read(nome))
+    if any(e.get("type") == "Volta" for e in raiz.iter("Spanner")):
+        raise Bloqueio("A conferência não lê casas de repetição.")
+    tocados: list[list[Figura]] = []
+    inicio = 0
+    for i, m in enumerate(raiz.find("Score/Staff").findall("Measure")):
+        if m.find("startRepeat") is not None:
+            inicio = i
+        tocados.append(escritos[i])
+        vezes = int(m.findtext("endRepeat") or 1)
+        if vezes > 1:
+            tocados += escritos[inicio : i + 1] * (vezes - 1)
+            inicio = i + 1
+    return tocados
+
+
+def criar_com_ritornellos(origem: Path, saida: Path, *, titulo: str) -> dict:
+    """Versão de `origem` com ritornellos, conferida tocada compasso a compasso (MSC-09)."""
+    compassos = desdobrar(origem)
+    sistemas, ritornellos = achar_ritornellos(compassos)
+    if not ritornellos:
+        raise Bloqueio("Não há trechos seguidos iguais para virar ritornello.")
+    with zipfile.ZipFile(origem) as z:
+        nome = next(n for n in z.namelist() if n.endswith(".mscx") and "/" not in n)
+        raiz = ElementTree.fromstring(z.read(nome))
+        folha = z.read("score_style.mss")
+    formulas = raiz.findall("Score/Staff/Measure/voice/TimeSig")
+    armaduras = raiz.findall("Score/Staff/Measure/voice/KeySig")
+    if len(formulas) != 1 or len(armaduras) > 1:
+        raise Bloqueio("Mudança de fórmula ou de armadura no meio da música.")
+    estilo = saida.with_suffix(".mss.tmp")
+    estilo.write_bytes(folha)
+    try:
+        criar(
+            sistemas,
+            saida,
+            estilo,
+            titulo=titulo,
+            formula=(int(formulas[0].findtext("sigN")), int(formulas[0].findtext("sigD"))),
+            armadura=int(armaduras[0].findtext("concertKey") or 0) if armaduras else 0,
+            mostrar_formula=formulas[0].findtext("visible") != "0",
+            ritornellos=ritornellos,
+        )
+    finally:
+        estilo.unlink()
+    if desdobrar(saida) != compassos:
+        raise Inconsistencia("A versão com ritornellos não toca os mesmos compassos.")
+    return {
+        "compassos_tocados": len(compassos),
+        "compassos_escritos": sum(len(s) for s in sistemas),
+        "compassos_por_sistema": [len(s) for s in sistemas],
+        "ritornellos": [
+            {"compassos": f"{r.inicio + 1}-{r.fim + 1}", "vezes": r.vezes} for r in ritornellos
+        ],
     }

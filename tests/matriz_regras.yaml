@@ -688,6 +688,10 @@ regras:
     etapa: 7
     testes: 
       - test_transcricao.py::test_conferir_acusa_diferenca
+  MSC-09:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_ritornellos_tocam_os_mesmos_compassos
   VER-01:
     etapa: 1
     testes: 
