@@ -54,7 +54,7 @@ partituras musescore-criar --transcricao T.txt --estilo estilo.mss --saida Music
   --titulo "Música" [--formula 4/4] [--armadura 0] [--ocultar-formula] [--preencher-ultimo]
 ```
 
-4. Gravar na pasta do usuário, abrir no MuseScore e comparar com o original: sistemas, hastes,
+4. Gravar na pasta da fanfarra da música (tabela no `CLAUDE.md`), abrir no MuseScore e comparar com o original: sistemas, hastes,
    barras de colcheia, lado das ligaduras, barra final e largura do último sistema.
 5. Conferir as alturas por um segundo meio: medir na imagem a posição das cabeças de nota em relação
    às linhas da pauta e comparar com o arquivo. Pedaços de barra de colcheia aparecem como falsas

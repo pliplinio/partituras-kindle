@@ -39,6 +39,9 @@ das fanfarras quando ele pedir uma alteração. Não perguntar no chat se pode a
 | Xamego | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Xamego\Xamego Musescore` |
 | Fanfarock | `C:\Users\plipl\OneDrive\Documentos\MuseScore4\Scores\Fanfarras\Fanfarock_\Musescore Fanfarock` |
 
+- **Arquivo novo vai sempre na pasta da fanfarra da música**, nunca na raiz `Scores` nem em outra
+  pasta. Se o pedido não disser a música ou a fanfarra, perguntar antes de gravar; se o nome só vier
+  depois, mover na hora e apagar a cópia antiga (cobrado pelo usuário em 25/12/2026).
 - O app ainda mostra os próprios avisos de permissão em cada conversa. Acioná-los direto, logo no
   início: `device_request_folder_access` para as pastas e `computer_resolve_access` +
   `computer_request_access` para o "MuseScore Studio 4". Menus, atalhos e digitação exigem também
