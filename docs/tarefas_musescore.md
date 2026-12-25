@@ -88,3 +88,25 @@ conferir as barras de repetição e o `Nx`.
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
 | 25/12/2026 | `Skalloween Tuba Ritornello.mscz` | de 27 para 11 compassos: 3 de introdução, 4 (2x) e 4 (4x) |
+
+## Sistema mais curto que a largura da página
+
+**Pedido típico:** "não quero que o primeiro sistema ocupe a largura toda".
+
+**Pela tela** (qualquer sistema, menos o último):
+
+1. Selecionar uma nota do sistema e desbloqueá-lo com Alt+L.
+2. Selecionar a primeira nota do sistema seguinte e clicar em "quadro horizontal" na paleta Layout.
+   O quadro entra no fim do sistema a encurtar.
+3. Com o quadro selecionado, Enter (quebra de sistema no quadro).
+4. Ctrl+→ alarga o quadro 1 espaço por toque; → alarga 0,5. Sem medida pedida, alinhar o fim do
+   sistema com uma barra de compasso do sistema de baixo.
+5. Ctrl+S. O tracejado do quadro é só da tela, não sai na impressão.
+
+**Último sistema:** Formatar > Estilo > Página, limite de preenchimento do último sistema em 100%.
+
+**Execuções**
+
+| Data | Arquivo | Resultado |
+| --- | --- | --- |
+| 25/12/2026 | Skaravana, `Skalloween Tuba Ritornello.mscz` | primeiro sistema com 80% da largura (quadro de 20 espaços); notas conferidas |
