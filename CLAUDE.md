@@ -62,6 +62,10 @@ das fanfarras quando ele pedir uma alteração. Não perguntar no chat se pode a
   arquivo salvo com a cópia em `old/` e dizer o que era dele.
 - Antes da primeira alteração, guardar uma cópia do original em `old/`, na mesma pasta. Não mexer
   em `.mscbackup`, que é do próprio MuseScore.
+- **Nunca deixar um sistema de 3 compassos ou menos ajustado à largura inteira da página**
+  (MSC-11, pedido do usuário em 26/12/2026). Completar com um quadro horizontal, para os compassos
+  ficarem proporcionais a um sistema de 4. Os comandos já fazem isso; na edição pela tela, inserir
+  um quadro horizontal depois do último compasso do sistema e ajustar a largura.
 - Depois de alterar, abrir no MuseScore e conferir o resultado na tela antes de dar por concluído.
 - Tarefas já resolvidas, com o comando que as repete: `docs/tarefas_musescore.md`. Consultar antes
   de começar.

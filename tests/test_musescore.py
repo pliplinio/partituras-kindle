@@ -102,3 +102,30 @@ def test_so_a_parte_pedida_muda(mscz: Path, tmp_path: Path, capsys: pytest.Captu
     assert main([*args, "--parte", "Tuba", "--sistemas", "2"]) == 2, "não sobrescreve"
     with pytest.raises(Bloqueio):
         sistemas.ajustar_arquivo(mscz, tmp_path / "x.mscz", "Trompete", compassos=3)
+
+
+def test_sistema_curto_recebe_quadro():
+    estilo = "<pagePrintableWidth>10</pagePrintableWidth><spatium>2.54</spatium>"
+    base = COM_PAUSA.replace("<Score>", "<Score><concertKey>-2</concertKey>")
+    xml = sistemas.completar_sistemas(sistemas.aplicar(base, 4), estilo)
+    # 100 espaços - 6 da clave - 2 da armadura = 92; faltam 2 de 4 compassos.
+    assert xml.count("<HBox>") == 1
+    assert "<width>46.0</width>" in xml
+    eid = xml.split("<HBox><eid>")[1].split("<")[0]
+    assert xml.index("<eid>m7<") < xml.index("<HBox>") < xml.index('<Staff id="2">')
+    assert f"<endMeasure>{eid}</endMeasure>" in xml
+    assert "<endMeasure>m5</endMeasure>" in xml
+    assert sistemas.completar_sistemas(xml, estilo).count("<HBox>") == 1, "não acumula"
+    assert sistemas.completar_sistemas(base, estilo) == base, "sem bloqueios, nada muda"
+    completo = sistemas.aplicar(base, 6)
+    assert sistemas.completar_sistemas(completo, estilo) == completo
+
+
+def test_sistemas_ajustados_de_novo_nao_acumulam_quadros(mscz: Path, tmp_path: Path):
+    a, b = tmp_path / "a.mscz", tmp_path / "b.mscz"
+    sistemas.ajustar_arquivo(mscz, a, "Tuba", compassos=4)
+    sistemas.ajustar_arquivo(a, b, "Tuba", compassos=6)
+    with zipfile.ZipFile(a) as x, zipfile.ZipFile(b) as y:
+        nome = "Excerpts/0_Tuba/0_Tuba.mscx"
+        assert x.read(nome).count(b"<HBox>") == 1
+        assert y.read(nome).count(b"<HBox>") == 0

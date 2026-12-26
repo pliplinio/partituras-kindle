@@ -9,7 +9,6 @@ Linha com `#` no começo é comentário.
 from __future__ import annotations
 
 import re
-import secrets
 import zipfile
 from dataclasses import dataclass
 from fractions import Fraction
@@ -18,6 +17,8 @@ from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
 from partituras.dominio.erros import Bloqueio, Inconsistencia
+from partituras.musescore.identificador import _eid
+from partituras.musescore.sistemas import completar_sistemas
 
 _FIGURA = re.compile(r"(?:(r)|([A-G])(##|bb|#|b)?(-?\d))/(1|2|4|8|16|32)(\.?)(~[v^]?)?")
 _DURACOES = {"1": "whole", "2": "half", "4": "quarter", "8": "eighth", "16": "16th", "32": "32nd"}
@@ -26,7 +27,6 @@ _SEMITONS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 _QUINTAS = {"F": 13, "C": 14, "G": 15, "D": 16, "A": 17, "E": 18, "B": 19}
 _ACIDENTES = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2}
 _PREENCHER = re.compile(rb"(<lastSystemFillLimit>)[^<]*(</lastSystemFillLimit>)")
-_ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 
 @dataclass(frozen=True)
@@ -101,16 +101,6 @@ def ler_transcricao(texto: str, compasso: Fraction) -> Sistemas:
         if f.ligada and (seguinte is None or not seguinte.altura or seguinte.midi != f.midi):
             raise Bloqueio(f"Ligadura de {f} não chega a uma nota de mesma altura.")
     return sistemas
-
-
-def _eid() -> str:
-    def parte() -> str:
-        n, s = secrets.randbits(63) | 1, ""
-        while n:
-            s, n = s + _ALFABETO[n & 63], n >> 6
-        return s
-
-    return f"{parte()}_{parte()}"
 
 
 def _local(compassos: int, fracao: Fraction) -> str:
@@ -244,7 +234,7 @@ def criar(
     )
     with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("score_style.mss", folha)
-        z.writestr(nome, xml)
+        z.writestr(nome, completar_sistemas(xml, folha.decode("utf-8")))
         z.writestr("META-INF/container.xml", indice)
 
 
@@ -258,8 +248,12 @@ def extrair(arquivo: Path) -> Sistemas:
         raise Bloqueio(f"A conferência lê uma pauta só; o arquivo tem {len(pautas)}.")
     letras = {v: (n, a) for n, q in _QUINTAS.items() for a, d in _ACIDENTES.items()
               for v in [q + 7 * d]}  # fmt: skip
-    ids, compassos = [], []
-    for m in pautas[0].findall("Measure"):
+    ids, compassos, quadros = [], [], {}
+    for m in pautas[0]:
+        if m.tag == "HBox" and ids:
+            quadros[m.findtext("eid")] = ids[-1]
+        if m.tag != "Measure":
+            continue
         if len(m.findall("voice")) != 1 or m.find(".//Tuplet") is not None:
             raise Bloqueio("A conferência não lê duas vozes nem quiálteras.")
         ids.append(m.findtext("eid"))
@@ -284,6 +278,7 @@ def extrair(arquivo: Path) -> Sistemas:
             )
         compassos.append(figuras)
     fins = {b.findtext("endMeasure") for b in raiz.findall("Score/SystemLocks/systemLock")}
+    fins = {quadros.get(f, f) for f in fins}  # o sistema curto termina no quadro (MSC-11)
     sistemas: Sistemas = [[]]
     for i, c in zip(ids, compassos, strict=True):
         sistemas[-1].append(c)

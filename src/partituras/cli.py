@@ -20,6 +20,7 @@ Edição de partituras do MuseScore (não usa diretório de trabalho):
                                [--preencher-ultimo]
     partituras musescore-conferir --transcricao T.txt --arquivo B.mscz [--formula 4/4]
     partituras musescore-ritornellos --arquivo A.mscz --saida B.mscz --titulo "..."
+    partituras musescore-casas --arquivo A.mscz --saida B.mscz --titulo "..." [--parte Tuba]
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from partituras.adaptadores.pasta_local import PastaLocal
 from partituras.casos_de_uso import executar
 from partituras.dominio.erros import ErroPartituras
 from partituras.dominio.kindle import Metodo
-from partituras.musescore import sistemas, transcricao
+from partituras.musescore import casas, sistemas, transcricao
 from partituras.version import __version__
 
 
@@ -126,6 +127,12 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("--arquivo", type=Path, required=True)
     p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
     p.add_argument("--titulo", required=True)
+    p = sub.add_parser("musescore-casas", help="ritornellos e casas 1 e 2, a partir da parte")
+    p.add_argument("--arquivo", type=Path, required=True)
+    p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
+    p.add_argument("--titulo", required=True)
+    p.add_argument("--parte", help="nome da parte, se o arquivo for a grade")
+    p.add_argument("--sistemas", help="compassos por sistema, ex.: 4,5,4,2,5,4")
     p = sub.add_parser("musescore-conferir", help="compara um .mscz com a transcrição")
     p.add_argument("--transcricao", type=Path, required=True)
     p.add_argument("--arquivo", type=Path, required=True)
@@ -147,6 +154,11 @@ def executar_comando(args: argparse.Namespace) -> object:
         )
     if args.comando == "musescore-ritornellos":
         return transcricao.criar_com_ritornellos(args.arquivo, args.saida, titulo=args.titulo)
+    if args.comando == "musescore-casas":
+        linhas = [int(n) for n in args.sistemas.split(",")] if args.sistemas else None
+        return casas.criar(
+            args.arquivo, args.saida, titulo=args.titulo, parte=args.parte, sistemas=linhas
+        )
     if args.comando in ("musescore-criar", "musescore-conferir"):
         texto = args.transcricao.read_text(encoding="utf-8")
         esperado = transcricao.ler_transcricao(texto, Fraction(*args.formula))

@@ -3,6 +3,18 @@
 Registro das tarefas que deram certo, para repetir da próxima vez. Uma seção por tipo de tarefa:
 pedido, caminho automático, caminho pela tela, conferência e execuções.
 
+## Sistema curto: quadro no fim da linha
+
+Vale para todas as tarefas abaixo (MSC-11). Sistema de 3 compassos ou menos recebe um quadro
+horizontal vazio (`HBox`) que ocupa o lugar dos compassos que faltam para 4. Os comandos inserem o
+quadro sozinhos. Largura, em espaços de pauta: (largura útil da página − 6 − acidentes da armadura)
+× compassos que faltam ÷ 4.
+
+O `endMeasure` do `SystemLocks` aponta para o quadro, para ele ficar no mesmo sistema.
+
+Conferido em 26/12/2026 no compasso 14 de `Man in the Street - ritornello.mscz` (2 compassos, quadro
+de 44,9 espaços): termina no meio da linha, junto com o segundo compasso dos sistemas de 4.
+
 ## Mesmo número de compassos por sistema
 
 **Pedido típico:** "deixe com 6 sistemas e o mesmo número de compassos por sistema".
@@ -88,3 +100,28 @@ conferir as barras de repetição e o `Nx`.
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
 | 25/12/2026 | `Skalloween Tuba Ritornello.mscz` | de 27 para 11 compassos: 3 de introdução, 4 (2x) e 4 (4x) |
+
+## Versão com ritornellos e casas 1 e 2
+
+**Pedido típico:** "gere uma versão resumida, com ritornellos das partes que se repetem", com a
+partitura aberta no MuseScore.
+
+```
+partituras musescore-casas --arquivo Musica.mscz --parte Tuba --saida "Musica - ritornello.mscz" \
+  --titulo "Musica" [--sistemas 4,5,4,2,5,4]
+```
+
+1. Ver na tela qual aba está ativa: é a parte pedida.
+2. Se a grade tem `*`, a parte pode ainda não estar no `.mscz`. Ler o `.mscz.autosave` da mesma
+   pasta e comparar as notas com o arquivo salvo. Não salvar nem fechar a aba do usuário.
+3. Gerar, gravar na pasta da fanfarra e abrir com Ctrl+O (abre em outra janela).
+4. Conferir casas, `Nx` e se coube na página. `--sistemas` alinha trechos parecidos.
+
+**Limites:** uma pauta, uma voz, sem ligadura entre compassos, sem ritornello no original e sem casa
+no último compasso da música.
+
+**Execuções**
+
+| Data | Arquivo | Resultado |
+| --- | --- | --- |
+| 26/12/2026 | Skaravana, `Man in the Street - ritornello.mscz`, parte Tuba | de 85 para 24 compassos, 6 sistemas, uma página; aberto e conferido no MuseScore 4.7.6 |
