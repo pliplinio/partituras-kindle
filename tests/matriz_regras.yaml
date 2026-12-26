@@ -692,6 +692,11 @@ regras:
     etapa: 7
     testes: 
       - test_transcricao.py::test_ritornellos_tocam_os_mesmos_compassos
+  MSC-10:
+    etapa: 7
+    testes: 
+      - test_casas.py::test_casas_tocam_os_mesmos_compassos
+      - test_casas.py::test_andamento_nao_e_atravessado
   VER-01:
     etapa: 1
     testes: 

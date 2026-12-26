@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.10.0] - 2026-12-26
+
+### Adicionado
+
+- Comando `partituras musescore-casas`: versão de uma parte com ritornellos e casas 1 e 2, mantendo articulações,
+  andamentos e estilo (MSC-10).
+
 ## [0.9.0] - 2026-12-25
 
 ### Adicionado
