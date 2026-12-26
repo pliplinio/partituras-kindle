@@ -3,6 +3,18 @@
 Registro das tarefas que deram certo, para repetir da próxima vez. Uma seção por tipo de tarefa:
 pedido, caminho automático, caminho pela tela, conferência e execuções.
 
+## Sistema curto: quadro no fim da linha
+
+Vale para todas as tarefas abaixo (MSC-11). Sistema de 3 compassos ou menos recebe um quadro
+horizontal vazio (`HBox`) que ocupa o lugar dos compassos que faltam para 4. Os comandos inserem o
+quadro sozinhos. Largura, em espaços de pauta: (largura útil da página − 6 − acidentes da armadura)
+× compassos que faltam ÷ 4.
+
+O `endMeasure` do `SystemLocks` aponta para o quadro, para ele ficar no mesmo sistema.
+
+Conferido em 26/12/2026 no compasso 14 de `Man in the Street - ritornello.mscz` (2 compassos, quadro
+de 44,9 espaços): termina no meio da linha, junto com o segundo compasso dos sistemas de 4.
+
 ## Mesmo número de compassos por sistema
 
 **Pedido típico:** "deixe com 6 sistemas e o mesmo número de compassos por sistema".

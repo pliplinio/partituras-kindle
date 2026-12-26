@@ -224,13 +224,14 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [MSC-01] **(novo)** A edição de um `.mscz` pelo código gera um arquivo novo; a entrada nunca é alterada e um arquivo existente nunca é sobrescrito. Só a parte pedida muda.
 - [MSC-02] **(novo)** Na contagem de compassos por sistema, a pausa multicompasso conta como um compasso, como aparece na página.
 - [MSC-03] **(novo)** Pedido por quantidade de sistemas exige divisão exata; se os compassos visíveis não se dividirem igualmente, bloquear e perguntar.
-- [MSC-04] **(novo)** Os sistemas são fixados com os mesmos bloqueios (`SystemLocks`) do comando Formatar > Compassos por sistema do MuseScore; o resto do XML não muda.
+- [MSC-04] **(novo)** Os sistemas são fixados com os mesmos bloqueios (`SystemLocks`) do comando Formatar > Compassos por sistema do MuseScore; o resto do XML não muda, salvo o quadro de MSC-11.
 - [MSC-05] **(novo)** Quebras de sistema antigas são removidas, porque os bloqueios as substituem. Quebra de página ou de seção bloqueia o ajuste.
 - [MSC-06] **(novo)** Partitura criada de imagem ou PDF parte de uma transcrição em texto. Compasso que não soma a fórmula, figura desconhecida ou ligadura sem nota de mesma altura bloqueiam; o código não completa nem corrige.
 - [MSC-07] **(novo)** A partitura criada embute o estilo Kindle do usuário e mantém os sistemas do original com `SystemLocks`. O que não aparece no original (ex.: fórmula de compasso) fica oculto na página.
 - [MSC-08] **(novo)** O arquivo gravado é relido e comparado com a transcrição, compasso a compasso (altura, duração, pausas, ligaduras e sistemas). Isso não substitui comparar com a imagem original.
 - [MSC-09] **(novo)** A versão com ritornellos é um arquivo novo. Só trechos seguidos e idênticos viram ritornello, com o mínimo de compassos escritos; acima de duas vezes, a quantidade aparece (ex.: `4x`). Desdobrada, ela tem de tocar os mesmos compassos do original; se não tocar, bloqueia.
 - [MSC-10] **(novo)** A versão com casas 1 e 2 parte da própria parte do MuseScore e mantém articulações, andamentos e estilo. Usa casas quando só o último compasso da última passagem muda. Ritornello não atravessa mudança de andamento; andamento repetido sai. Vale a conferência de MSC-09.
+- [MSC-11] **(novo)** Nenhuma partitura editada ou criada fica com um sistema de 3 compassos visíveis ou menos esticado até a largura da página, inclusive o último. O sistema é completado com um quadro horizontal vazio no lugar dos compassos que faltam para 4, para os compassos ficarem proporcionais aos de um sistema de 4. O bloqueio do sistema termina no quadro.
 
 ## VER — Versão do código
 

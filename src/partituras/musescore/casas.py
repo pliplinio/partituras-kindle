@@ -13,6 +13,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from partituras.dominio.erros import Bloqueio, Inconsistencia
+from partituras.musescore.sistemas import completar_sistemas
 from partituras.musescore.transcricao import _PREENCHER, _eid
 
 # Não mudam o que se toca nem o que se lê no compasso.
@@ -263,7 +264,7 @@ def criar(
     if sum(linhas) != len(novos):
         raise Bloqueio(f"Os sistemas somam {sum(linhas)}, e há {len(novos)} compassos escritos.")
 
-    for m in originais:
+    for m in [*originais, *pautas[0].findall("HBox")]:
         pautas[0].remove(m)
     pautas[0].extend(novos)
     for tag in ("name", "initialPartId", "Style", "SystemLocks"):
@@ -305,7 +306,8 @@ def criar(
         ET.SubElement(arquivos, "rootfile", {"full-path": n_arq})
     with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("score_style.mss", folha)
-        z.writestr(nome, ET.tostring(raiz, encoding="UTF-8", xml_declaration=True))
+        texto = ET.tostring(raiz, encoding="UTF-8", xml_declaration=True).decode("utf-8")
+        z.writestr(nome, completar_sistemas(texto, folha.decode("utf-8")))
         z.writestr("META-INF/container.xml", ET.tostring(indice, encoding="UTF-8"))
     return {
         "compassos_tocados": len(marcas),

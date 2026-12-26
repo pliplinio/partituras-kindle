@@ -9,6 +9,8 @@ versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 - Comando `partituras musescore-casas`: versão de uma parte com ritornellos e casas 1 e 2, mantendo articulações,
   andamentos e estilo (MSC-10).
+- Sistema de 3 compassos ou menos é completado com um quadro horizontal em todos os comandos do
+  MuseScore, em vez de esticar até a largura da página (MSC-11).
 
 ## [0.9.0] - 2026-12-25
 
