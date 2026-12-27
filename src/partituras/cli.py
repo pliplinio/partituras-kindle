@@ -36,7 +36,7 @@ from pathlib import Path
 
 from partituras.adaptadores.pasta_local import PastaLocal
 from partituras.casos_de_uso import executar
-from partituras.dominio.erros import ErroPartituras
+from partituras.dominio.erros import Bloqueio, ErroPartituras
 from partituras.dominio.kindle import Metodo
 from partituras.musescore import casas, sistemas, transcricao
 from partituras.version import __version__
@@ -89,9 +89,11 @@ def construir_parser() -> argparse.ArgumentParser:
     p = comando("gerar", "gera o PDF integral, com set list novo opcional")
     p.add_argument("--setlist", type=Path, help="arquivo de texto com o set list")
 
-    p = comando("substituir", "troca uma música pelo caminho rápido", pasta=True)
-    p.add_argument("--musica", required=True)
-    p.add_argument("--imagens", type=Path, nargs="+", required=True)
+    p = comando(
+        "substituir", "troca músicas pelo caminho rápido (um --imagens por --musica)", pasta=True
+    )
+    p.add_argument("--musica", required=True, action="append")
+    p.add_argument("--imagens", type=Path, nargs="+", required=True, action="append")
 
     p = comando("aprovar", "registra a inspeção visual feita")
     p.add_argument("--inspecionadas", required=True, type=paginas)
@@ -211,9 +213,10 @@ def executar_comando(args: argparse.Namespace) -> object:
         texto = args.setlist.read_text(encoding="utf-8") if args.setlist else None
         return _resumo(executar.gerar(estado, texto))
     if args.comando == "substituir":
-        dados = executar.substituir_musica(
-            estado, args.musica, args.imagens, PastaLocal(args.pasta)
-        )
+        if len(args.musica) != len(args.imagens):
+            raise Bloqueio("informe um --imagens para cada --musica")
+        trocas = list(zip(args.musica, args.imagens, strict=True))
+        dados = executar.substituir_musica(estado, trocas, PastaLocal(args.pasta))
         return _resumo(dados)
     if args.comando == "aprovar":
         achados = dict((int(a.split(":", 1)[0]), a.split(":", 1)[1]) for a in args.achado)

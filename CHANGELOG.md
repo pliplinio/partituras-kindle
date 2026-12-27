@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.12.0] - 2026-12-27
+
+### Adicionado
+
+- `partituras substituir` aceita várias músicas de uma vez (um `--imagens` por `--musica`) e gera um
+  PDF só (MUS-09).
+
 ## [0.11.0] - 2026-12-27
 
 ### Adicionado

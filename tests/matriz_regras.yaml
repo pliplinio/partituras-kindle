@@ -147,6 +147,10 @@ regras:
     etapa: 2
     testes: 
       - test_html.py::test_inclusao_adiciona_grupo_sem_remover_nenhum
+  MUS-09:
+    etapa: 4
+    testes: 
+      - test_golden.py::test_substituicao_de_varias_musicas_num_pdf_so
   LAY-01:
     etapa: 2
     testes: 

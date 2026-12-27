@@ -59,6 +59,7 @@ Para mudar uma regra: altere este arquivo, a matriz e os testes no mesmo PR.
 - [MUS-06] As imagens são incorporadas como `data:image/...;base64,...`.
 - [MUS-07] O SHA-256 de cada imagem de entrada é idêntico ao da imagem incorporada na parte correspondente; qualquer divergência reprova.
 - [MUS-08] O índice é regenerado automaticamente após inclusão ou alteração.
+- [MUS-09] **(novo)** Um pedido com várias músicas da mesma fanfarra gera um PDF só e um envio só. Cada troca passa sozinha pelo gate de escopo (VAL-04) e pelo gate nominal (VAL-05); a mesma música pedida duas vezes bloqueia.
 
 ## LAY — Layout das páginas de partitura
 
