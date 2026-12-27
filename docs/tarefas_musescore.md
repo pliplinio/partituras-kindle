@@ -58,8 +58,19 @@ reposiciona textos: abrir o resultado no MuseScore e conferir.
    por sistema, `|` entre compassos: `A2/4` (lá 2, semínima), `B2/4.` (pontuada), `r/8` (pausa),
    `E3/8~` (ligada à próxima; `~v` curva por baixo, `~^` por cima). Alturas de som real, em que a
    linha inferior da clave de fá é `G2`.
-2. Trazer o estilo `C:\Program Files\MuseScore 4\styles\estilo kindle musescore v4.mss`.
-3. Criar o arquivo (já confere o que gravou):
+   Também: `3[Eb2/4 Eb2/4 G2/4]` (quiáltera), `|: ... :|` (ritornello do original), `{segno}`,
+   `{fine}`, `{ds-al-fine}` e `{texto:Final}`.
+2. Trazer o estilo `estilo kindle musescore vX.mss` de maior X da pasta
+   `C:\Program Files\MuseScore 4\styles`.
+3. Criar o arquivo. **O padrão é a versão com ritornellos** (MSC-13), que confere o que gravou e sai
+   com o nome `<nome da música> - ritornello.mscz`:
+
+```
+partituras musescore-pdf --transcricao T.txt --estilos PASTA_DOS_ESTILOS --pasta SAIDA \
+  --titulo "Música" [--compositor "..."] [--formula 4/4] [--armadura 0] [--ocultar-formula]
+```
+
+   Só se o usuário pedir a versão sem ritornellos:
 
 ```
 partituras musescore-criar --transcricao T.txt --estilo estilo.mss --saida Musica.mscz \
@@ -70,18 +81,21 @@ partituras musescore-criar --transcricao T.txt --estilo estilo.mss --saida Music
    barras de colcheia, lado das ligaduras, barra final e largura do último sistema.
 5. Conferir as alturas por um segundo meio: medir na imagem a posição das cabeças de nota em relação
    às linhas da pauta e comparar com o arquivo. Pedaços de barra de colcheia aparecem como falsas
-   notas agudas.
+   notas agudas. Em PDF exportado do MuseScore, as cabeças de nota e as pausas são texto da fonte
+   musical (`U+E0A4`, `U+E0A2`, `U+E4E5`, `U+E4E6`): o PyMuPDF dá a posição exata de cada uma, e a
+   conferência nota a nota dispensa medir a imagem.
 
 `partituras musescore-conferir` repete a comparação depois que o arquivo for editado ou salvo.
 
-**Limites:** uma pauta, uma voz, uma nota por vez, um ponto de aumento; sem quiálteras, repetições,
-casas, dinâmicas, articulações nem textos. Isso precisa ser incluído no MuseScore ou no comando.
+**Limites:** uma pauta, uma voz, uma nota por vez, um ponto de aumento; quiálteras só de
+três figuras iguais; sem casas, dinâmicas nem articulações. Isso precisa ser incluído no MuseScore ou no comando.
 
 **Execuções**
 
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
 | 25/12/2026 | imagem de Skalloween, `Skalloween Tuba.mscz` | 27 compassos, 6 sistemas (4, 4, 5, 5, 5, 4), 117 notas, 8 ligaduras; igual ao original no MuseScore 4.7.6 |
+| 27/12/2026 | PDF de Latin Goes Ska, Skaravana, `Latin Goes Ska - ritornello.mscz` | de 39 para 25 compassos escritos, 7 sistemas, uma página; 163 notas e 43 pausas iguais às do PDF; aberto no MuseScore 4.7.6. O original traz `D.S. al Fine` sem `Fine` marcado: copiado assim |
 
 ## Versão com ritornellos
 

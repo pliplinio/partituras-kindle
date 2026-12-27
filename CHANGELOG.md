@@ -3,6 +3,15 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.11.0] - 2026-12-27
+
+### Adicionado
+
+- Comando `partituras musescore-pdf`: da transcrição de um PDF direto para
+  `<nome da música> - ritornello.mscz`, com o estilo Kindle de maior versão (MSC-13).
+- Transcrição com quiálteras de três, ritornellos do original, segno, Fine, D.S. al Fine e textos
+  (MSC-12).
+
 ## [0.10.0] - 2026-12-26
 
 ### Adicionado

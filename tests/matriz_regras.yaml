@@ -702,6 +702,15 @@ regras:
     testes: 
       - test_musescore.py::test_sistema_curto_recebe_quadro
       - test_musescore.py::test_sistemas_ajustados_de_novo_nao_acumulam_quadros
+  MSC-12:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_marcas_e_quialteras_sobrevivem_ao_ritornello
+      - test_transcricao.py::test_marcas_e_quialteras_invalidas_bloqueiam
+  MSC-13:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_pdf_usa_estilo_mais_recente_e_nome_padrao
   VER-01:
     etapa: 1
     testes: 

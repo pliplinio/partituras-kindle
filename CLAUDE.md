@@ -66,6 +66,10 @@ das fanfarras quando ele pedir uma alteração. Não perguntar no chat se pode a
   (MSC-11, pedido do usuário em 26/12/2026). Completar com um quadro horizontal, para os compassos
   ficarem proporcionais a um sistema de 4. Os comandos já fazem isso; na edição pela tela, inserir
   um quadro horizontal depois do último compasso do sistema e ajustar a largura.
+- **Todo pedido de transformar um PDF em MuseScore** (MSC-13, pedido do usuário em 27/12/2026) já sai:
+  com o estilo `C:\Program Files\MuseScore 4\styles\estilo kindle musescore vX.mss` de maior X
+  (listar a pasta a cada vez; não usar a subpasta `old`), com ritornellos, com o nome
+  `<nome da música> - ritornello.mscz` e na pasta da fanfarra. Comando: `partituras musescore-pdf`.
 - Depois de alterar, abrir no MuseScore e conferir o resultado na tela antes de dar por concluído.
 - Tarefas já resolvidas, com o comando que as repete: `docs/tarefas_musescore.md`. Consultar antes
   de começar.
