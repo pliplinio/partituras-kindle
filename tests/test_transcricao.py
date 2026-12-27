@@ -113,3 +113,58 @@ def test_comando_ritornellos(tmp_path: Path, estilo: Path, capsys):
     assert json.loads(capsys.readouterr().out)["compassos_escritos"] == 2
     with zipfile.ZipFile(saida) as z:
         assert "<text>3x</text>" in z.read("B.mscx").decode()
+
+
+MARCADA = f"{A} |: {{segno}} {B} | {C} :| {B} | {C} | {{texto:Parte_final}} 3[A2/4 r/4 B2/4] A2/2"
+MARCADA += f" | {{ds-al-fine}} {D}"
+
+
+@pytest.fixture
+def estilos(tmp_path: Path) -> Path:
+    pasta = tmp_path / "styles"
+    (pasta / "old").mkdir(parents=True)
+    for nome in ("estilo kindle musescore v9.mss", "estilo kindle musescore v10.mss"):
+        (pasta / nome).write_text(ESTILO.replace(">1<", f">{len(nome)}<"), encoding="utf-8")
+    (pasta / "old" / "estilo kindle musescore v11.mss").write_text(ESTILO, encoding="utf-8")
+    return pasta
+
+
+def test_marcas_e_quialteras_sobrevivem_ao_ritornello(tmp_path: Path, estilos: Path):
+    dados = transcricao.criar_de_pdf(MARCADA, estilos, tmp_path, titulo="Nova", compositor="X")
+    saida = Path(dados["saida"])
+    assert (dados["compassos_tocados"], dados["compassos_escritos"]) == (9, 5)
+    assert transcricao.extrair_marcas(saida) == (
+        {1: ("segno",), 3: ("texto:Parte final",), 4: ("ds-al-fine",)},
+        [transcricao.Ritornello(1, 2, 3)],
+    )
+    assert dados["compassos_por_sistema"] == [1, 2, 2]
+    assert str(transcricao.extrair(saida)[2][0][0]) == "3[A2/4"
+
+
+def test_texto_no_meio_impede_ritornello():
+    compassos = ler("|".join([A] * 4))[0]
+    achados = transcricao.achar_ritornellos(compassos, {2: ("texto:x",)})
+    assert achados == ([[compassos[0]]] * 2, [transcricao.Ritornello(i, i, 2) for i in (0, 1)])
+
+
+@pytest.mark.parametrize("texto", ["3[A2/4 A2/4 A2/4 A2/2", "3[A2/4 A2/8 A2/8] A2/2", "A2/2 A2/2]"])
+def test_marcas_e_quialteras_invalidas_bloqueiam(texto: str):
+    with pytest.raises(Bloqueio):
+        ler(texto)
+    for marcas in ("{coda} A2/1", "|: A2/1", "A2/1 :|"):
+        with pytest.raises(Bloqueio):
+            transcricao.ler_marcas(marcas)
+
+
+def test_pdf_usa_estilo_mais_recente_e_nome_padrao(tmp_path: Path, estilos: Path, capsys):
+    texto = tmp_path / "t.txt"
+    texto.write_text(MARCADA, encoding="utf-8")
+    comando = ["musescore-pdf", "--transcricao", str(texto), "--estilos", str(estilos)]
+    assert main([*comando, "--pasta", str(tmp_path), "--titulo", "Minha Música"]) == 0
+    dados = json.loads(capsys.readouterr().out)
+    assert Path(dados["saida"]).name == "Minha Música - ritornello.mscz"
+    assert dados["estilo"] == "estilo kindle musescore v10.mss"
+    with pytest.raises(Bloqueio):
+        transcricao.criar_de_pdf(MARCADA, estilos, tmp_path, titulo="Minha Música")
+    with pytest.raises(Bloqueio):
+        transcricao.estilo_mais_recente(tmp_path)

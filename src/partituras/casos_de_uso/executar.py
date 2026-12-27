@@ -234,12 +234,12 @@ def gerar(estado: Estado, setlist_texto: str | None = None, conversor=None) -> d
     return estado.dados
 
 
-def substituir_musica(estado: Estado, musica: str, imagens: list[Path], pasta: Pasta) -> dict:
-    """Substituição simples pelo caminho rápido (PDF-11, FLX-03)."""
+def substituir_musica(estado: Estado, trocas: list[tuple[str, list[Path]]], pasta: Pasta) -> dict:
+    """Substituição simples, de uma ou mais músicas, pelo caminho rápido (PDF-11, MUS-09)."""
     plano = _plano(estado)
     html = (estado.trabalho / "original.html").read_bytes()
     with estado.etapa("pdf"):
-        estado.dados.update(operacao="substituicao_musica", musica=musica)
+        estado.dados.update(operacao="substituicao_musica", musica=", ".join(m for m, _ in trocas))
         anterior = None
         if plano["anterior_pdf"]:
             sha = json.loads((estado.trabalho / "anterior.manifest.json").read_text())["pdf_sha256"]
@@ -247,8 +247,8 @@ def substituir_musica(estado: Estado, musica: str, imagens: list[Path], pasta: P
             pdf_anterior.write_bytes(pasta.ler(plano["anterior_pdf"]))
             estado.cronometro.contar("downloads")
             anterior = Anterior(sha, estado.trabalho / "anterior.manifest.json", pdf_anterior)
-        pedido = PedidoMusica(plano["fanfarra"], musica, tuple(imagens))
-        r = substituir(html, pedido, estado.trabalho, plano["nome_pdf"], anterior)
+        pedidos = [PedidoMusica(plano["fanfarra"], m, tuple(i)) for m, i in trocas]
+        r = substituir(html, pedidos, estado.trabalho, plano["nome_pdf"], anterior)
         estado.cronometro.contar("edicoes_html")
         estado.cronometro.contar("paginas_renderizadas", len(r.renders))
         _salvar_manifesto(estado, r.manifesto)
@@ -257,9 +257,9 @@ def substituir_musica(estado: Estado, musica: str, imagens: list[Path], pasta: P
             processamento_ok=True,
             metodo_pdf=r.metodo,
             motivo_integral=r.motivo_integral,
-            imagens=", ".join(p.name for p in imagens),
+            imagens=", ".join(p.name for _, i in trocas for p in i),
             escopo="aprovado",
-            nominal=r.nominal,
+            nominal=r.nominais,
             tempo_nucleo_s=round(sum(r.tempos.values()), 3),
         )
     return estado.dados
