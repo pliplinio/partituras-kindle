@@ -18,8 +18,11 @@ Edição de partituras do MuseScore (não usa diretório de trabalho):
     partituras musescore-criar --transcricao T.txt --estilo E.mss --saida B.mscz --titulo "..."
                                [--formula 4/4] [--armadura 0] [--ocultar-formula]
                                [--preencher-ultimo]
+    partituras musescore-pdf --transcricao T.txt --estilos PASTA --pasta SAIDA --titulo "..."
+                             [--formula 4/4] [--armadura 0] [--ocultar-formula] [--compositor "..."]
     partituras musescore-conferir --transcricao T.txt --arquivo B.mscz [--formula 4/4]
     partituras musescore-ritornellos --arquivo A.mscz --saida B.mscz --titulo "..."
+    partituras musescore-casas --arquivo A.mscz --saida B.mscz --titulo "..." [--parte Tuba]
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ from partituras.adaptadores.pasta_local import PastaLocal
 from partituras.casos_de_uso import executar
 from partituras.dominio.erros import ErroPartituras
 from partituras.dominio.kindle import Metodo
-from partituras.musescore import sistemas, transcricao
+from partituras.musescore import casas, sistemas, transcricao
 from partituras.version import __version__
 
 
@@ -122,10 +125,25 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("--armadura", type=int, default=0, help="sustenidos (+) ou bemóis (-)")
     p.add_argument("--ocultar-formula", action="store_true", help="fórmula invisível na página")
     p.add_argument("--preencher-ultimo", action="store_true", help="último sistema até a margem")
+    p = sub.add_parser("musescore-pdf", help="PDF transcrito → '<título> - ritornello.mscz'")
+    p.add_argument("--transcricao", type=Path, required=True)
+    p.add_argument("--estilos", type=Path, required=True, help="pasta dos estilos do MuseScore")
+    p.add_argument("--pasta", type=Path, required=True, help="onde gravar o arquivo novo")
+    p.add_argument("--titulo", required=True)
+    p.add_argument("--compositor", default="")
+    p.add_argument("--formula", type=formula_de_compasso, default=(4, 4))
+    p.add_argument("--armadura", type=int, default=0, help="sustenidos (+) ou bemóis (-)")
+    p.add_argument("--ocultar-formula", action="store_true", help="fórmula invisível na página")
     p = sub.add_parser("musescore-ritornellos", help="versão nova com trechos iguais em ritornello")
     p.add_argument("--arquivo", type=Path, required=True)
     p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
     p.add_argument("--titulo", required=True)
+    p = sub.add_parser("musescore-casas", help="ritornellos e casas 1 e 2, a partir da parte")
+    p.add_argument("--arquivo", type=Path, required=True)
+    p.add_argument("--saida", type=Path, required=True, help="arquivo novo; nunca sobrescreve")
+    p.add_argument("--titulo", required=True)
+    p.add_argument("--parte", help="nome da parte, se o arquivo for a grade")
+    p.add_argument("--sistemas", help="compassos por sistema, ex.: 4,5,4,2,5,4")
     p = sub.add_parser("musescore-conferir", help="compara um .mscz com a transcrição")
     p.add_argument("--transcricao", type=Path, required=True)
     p.add_argument("--arquivo", type=Path, required=True)
@@ -147,11 +165,28 @@ def executar_comando(args: argparse.Namespace) -> object:
         )
     if args.comando == "musescore-ritornellos":
         return transcricao.criar_com_ritornellos(args.arquivo, args.saida, titulo=args.titulo)
+    if args.comando == "musescore-casas":
+        linhas = [int(n) for n in args.sistemas.split(",")] if args.sistemas else None
+        return casas.criar(
+            args.arquivo, args.saida, titulo=args.titulo, parte=args.parte, sistemas=linhas
+        )
+    if args.comando == "musescore-pdf":
+        return transcricao.criar_de_pdf(
+            args.transcricao.read_text(encoding="utf-8"),
+            args.estilos,
+            args.pasta,
+            titulo=args.titulo,
+            formula=args.formula,
+            armadura=args.armadura,
+            mostrar_formula=not args.ocultar_formula,
+            compositor=args.compositor,
+        )
     if args.comando in ("musescore-criar", "musescore-conferir"):
         texto = args.transcricao.read_text(encoding="utf-8")
         esperado = transcricao.ler_transcricao(texto, Fraction(*args.formula))
+        marcas, ritornellos = transcricao.ler_marcas(texto)
         if args.comando == "musescore-conferir":
-            return transcricao.conferir(esperado, args.arquivo)
+            return transcricao.conferir(esperado, args.arquivo, (marcas, ritornellos))
         transcricao.criar(
             esperado,
             args.saida,
@@ -161,8 +196,10 @@ def executar_comando(args: argparse.Namespace) -> object:
             armadura=args.armadura,
             mostrar_formula=not args.ocultar_formula,
             preencher_ultimo=args.preencher_ultimo,
+            ritornellos=ritornellos,
+            marcas=marcas,
         )
-        return transcricao.conferir(esperado, args.saida)
+        return transcricao.conferir(esperado, args.saida, (marcas, ritornellos))
     estado = executar.Estado.abrir(args.trabalho)
     if args.comando == "preparar":
         acoes = {"gravar_html", "criar_pdf", "ler_confirmar"}

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from partituras.dominio.erros import Bloqueio, Inconsistencia
+from partituras.musescore.identificador import _eid
 
 _COMPASSO = re.compile(r"<Measure\b[^>]*>.*?</Measure>", re.S)
 _EID = re.compile(r"<eid>([^<]+)</eid>")
@@ -19,6 +20,14 @@ _PAUSA = re.compile(r"<multiMeasureRest>(\d+)</multiMeasureRest>")
 _QUEBRA = re.compile(r"[ \t]*<LayoutBreak>.*?</LayoutBreak>\r?\n?", re.S)
 _SUBTIPO = re.compile(r"<subtype>(\w+)</subtype>")
 _BLOQUEIOS = re.compile(r"[ \t]*<SystemLocks>.*?</SystemLocks>\r?\n?", re.S)
+
+_UM_BLOQUEIO = re.compile(
+    r"<startMeasure>([^<]+)</startMeasure>\s*<endMeasure>([^<]+)</endMeasure>"
+)
+_QUADRO = re.compile(r"[ \t]*<HBox>(?:(?!</HBox>).)*</HBox>\r?\n?", re.S)
+_ARMADURA = re.compile(r"<concertKey>(-?\d+)</concertKey>")
+
+COMPASSOS_DE_REFERENCIA = 4
 
 
 @dataclass(frozen=True)
@@ -94,6 +103,7 @@ def por_sistema(total: int, *, compassos: int | None = None, sistemas: int | Non
 
 def aplicar(xml: str, n: int) -> str:
     """XML com um bloqueio de sistema a cada `n` compassos visíveis."""
+    xml = _sem_quadros(xml)
     visiveis = compassos_visiveis(xml)
     inicio, fim = _regiao_da_primeira_pauta(xml)
     pauta = xml[inicio:fim]
@@ -118,6 +128,67 @@ def aplicar(xml: str, n: int) -> str:
     return xml[:ponto] + nl.join(linhas) + nl + xml[ponto:]
 
 
+def _largura_dos_compassos(xml: str, estilo: str) -> float:
+    """Espaço dos compassos num sistema, em espaços de pauta, já sem clave e armadura."""
+
+    def medida(nome: str, padrao: float) -> float:
+        achado = re.search(rf"<{nome}>([\d.]+)</{nome}>", estilo)
+        return float(achado[1]) if achado else padrao
+
+    pauta = medida("pagePrintableWidth", 7.4826) * 25.4 / medida("spatium", 1.75)
+    armadura = _ARMADURA.search(xml)
+    return pauta - 6 - abs(int(armadura[1]) if armadura else 0)
+
+
+def _sem_quadros(xml: str) -> str:
+    """Retira os quadros vazios que fecham sistemas, para o cálculo ser refeito."""
+    bloco = _BLOQUEIOS.search(xml)
+    if not bloco:
+        return xml
+    antigos = {f for _, f in _UM_BLOQUEIO.findall(bloco[0])}
+    inicio, fim = _regiao_da_primeira_pauta(xml)
+    anterior = {}
+    for q in _QUADRO.finditer(xml, inicio, fim):
+        eid = _EID.search(q[0])
+        if eid and eid[1] in antigos and "<Text>" not in q[0]:
+            ultimo = _COMPASSO.findall(xml, inicio, q.start())[-1]
+            anterior[eid[1]] = (_EID.search(ultimo)[1], q[0])
+    for eid, (compasso, quadro) in anterior.items():
+        xml = xml.replace(quadro, "", 1)
+        xml = xml.replace(f"<endMeasure>{eid}<", f"<endMeasure>{compasso}<")
+    return xml
+
+
+def completar_sistemas(xml: str, estilo: str) -> str:
+    """Fecha com um quadro horizontal todo sistema de 3 compassos ou menos (MSC-11).
+
+    O quadro ocupa o lugar dos compassos que faltam para 4, e o bloqueio do sistema passa a
+    terminar nele. Só vale para sistemas com `SystemLocks`.
+    """
+    if not _BLOQUEIOS.search(xml):
+        return xml
+    xml = _sem_quadros(xml)
+    visiveis = compassos_visiveis(xml)
+    posicao = {c.primeiro: i for i, c in enumerate(visiveis)}
+    posicao |= {c.ultimo: i for i, c in enumerate(visiveis)}
+    largura = _largura_dos_compassos(xml, estilo)
+    nl = "\r\n" if "\r\n" in xml else "\n"
+    for primeiro, ultimo in _UM_BLOQUEIO.findall(_BLOQUEIOS.search(xml)[0]):
+        n = posicao[ultimo] - posicao[primeiro] + 1
+        if n >= COMPASSOS_DE_REFERENCIA:
+            continue
+        eid = _eid()
+        parte = (COMPASSOS_DE_REFERENCIA - n) / COMPASSOS_DE_REFERENCIA
+        quadro = f"<HBox><eid>{eid}</eid><width>{largura * parte:.1f}</width></HBox>"
+        inicio, fim = _regiao_da_primeira_pauta(xml)
+        ponto = next(
+            m.end() for m in _COMPASSO.finditer(xml, inicio, fim) if _EID.search(m[0])[1] == ultimo
+        )
+        xml = f"{xml[:ponto]}{nl}      {quadro}{xml[ponto:]}"
+        xml = xml.replace(f"<endMeasure>{ultimo}<", f"<endMeasure>{eid}<")
+    return xml
+
+
 def ajustar_arquivo(
     entrada: Path,
     saida: Path,
@@ -138,7 +209,9 @@ def ajustar_arquivo(
         xml = z.read(alvo).decode("utf-8")
         total = len(compassos_visiveis(xml))
         n = por_sistema(total, compassos=compassos, sistemas=sistemas)
-        novo = aplicar(xml, n).encode("utf-8")
+        folha = alvo.removesuffix("mscx") + "mss" if parte else "score_style.mss"
+        estilo = z.read(folha).decode("utf-8") if folha in z.namelist() else ""
+        novo = completar_sistemas(aplicar(xml, n), estilo).encode("utf-8")
         with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as destino:
             for info in z.infolist():
                 destino.writestr(info, novo if info.filename == alvo else z.read(info))
