@@ -64,6 +64,32 @@ def test_casas_tocam_os_mesmos_compassos(tmp_path: Path, ordem, escritos, com_ca
     assert any(b["casas"] for b in dados["blocos"]) == com_casas
 
 
+def test_armadura_repetida_sai_e_mudanca_bloqueia(tmp_path: Path):
+    arquivo = origem(tmp_path, "ABAB")
+    with zipfile.ZipFile(arquivo) as z:
+        dados = {n: z.read(n) for n in z.namelist()}
+
+    def com_armadura(valores: dict[int, str]) -> Path:
+        raiz = ET.fromstring(dados["A.mscx"])
+        for i, valor in valores.items():
+            voz = raiz.findall("Score/Staff/Measure")[i].find("voice")
+            for e in voz.findall("KeySig"):
+                voz.remove(e)
+            e = ET.Element("KeySig")
+            ET.SubElement(e, "concertKey").text = valor
+            voz.insert(0, e)
+        novo = tmp_path / f"K{'_'.join(valores.values())}.mscz"
+        with zipfile.ZipFile(novo, "w") as z:
+            for n, b in dados.items():
+                z.writestr(n, ET.tostring(raiz) if n == "A.mscx" else b)
+        return novo
+
+    lido = casas.criar(com_armadura({0: "1", 2: "1"}), tmp_path / "B.mscz", titulo="y")
+    assert lido["avisos"] == ["armadura repetida retirada do compasso 3"]
+    with pytest.raises(Bloqueio, match="mudança de armadura"):
+        casas.criar(com_armadura({0: "1", 2: "2"}), tmp_path / "C.mscz", titulo="y")
+
+
 def test_andamento_nao_e_atravessado(tmp_path: Path):
     arquivo = origem(tmp_path, "AAAABB", andamentos={0: "2", 2: "3", 5: "3"})
     dados = casas.criar(arquivo, tmp_path / "B.mscz", titulo="y")

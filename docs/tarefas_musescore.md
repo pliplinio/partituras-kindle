@@ -122,7 +122,7 @@ partitura aberta no MuseScore.
 
 ```
 partituras musescore-casas --arquivo Musica.mscz --parte Tuba --saida "Musica - ritornello.mscz" \
-  --titulo "Musica" [--sistemas 4,5,4,2,5,4]
+  --titulo "Musica" [--sistemas 4,5,4,2,5,4] [--estilo estilo.mss]
 ```
 
 1. Ver na tela qual aba está ativa: é a parte pedida.
@@ -139,3 +139,4 @@ no último compasso da música.
 | Data | Arquivo | Resultado |
 | --- | --- | --- |
 | 26/12/2026 | Skaravana, `Man in the Street - ritornello.mscz`, parte Tuba | de 85 para 24 compassos, 6 sistemas, uma página; aberto e conferido no MuseScore 4.7.6 |
+| 01/01/2027 | Skaravana, `Jamaica Ska - ritornello.mscz`, parte Tuba | de 39 para 19 compassos, 5 sistemas (4, 4, 4, 4, 3 + quadro), uma página, sem casas: 1-2 (3x), 3 e 4-19 (2x); armadura repetida do compasso 5 retirada; estilo Kindle; aberto e conferido no MuseScore 4.7.6 |

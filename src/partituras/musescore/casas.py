@@ -210,12 +210,15 @@ def criar(
     titulo: str,
     parte: str | None = None,
     sistemas: list[int] | None = None,
+    estilo: Path | None = None,
 ) -> dict:
     """Grava a versão resumida e confere que ela toca os mesmos compassos (MSC-10)."""
     if saida.exists():
         raise Bloqueio(f"O arquivo de saída já existe: {saida}")
     with zipfile.ZipFile(origem) as z:
         xml, folha = _ler(z, parte)
+    if estilo is not None:
+        folha = estilo.read_bytes()
     raiz = ET.fromstring(xml)
     score = raiz.find("Score")
     pautas = score.findall("Staff")
@@ -229,10 +232,19 @@ def criar(
             raise Bloqueio(f"Compasso {i}: o original já tem ritornello.")
         if _ligado_ao_seguinte(m):
             raise Bloqueio(f"Compasso {i}: ligadura ou linha passa de um compasso a outro.")
-        if i > 1 and (m.find("voice/KeySig") is not None or m.find("voice/TimeSig") is not None):
-            raise Bloqueio(f"Compasso {i}: mudança de armadura ou de fórmula.")
-    # Andamento igual ao que já vale não acrescenta nada e prenderia o compasso.
+    # Armadura, fórmula ou andamento igual ao que já vale não acrescenta nada.
     avisos, vigente = [], None
+    for tag, descricao in (("KeySig", "armadura"), ("TimeSig", "fórmula")):
+        atual = None
+        for i, m in enumerate(originais, 1):
+            voz = m.find("voice")
+            for e in voz.findall(tag):
+                if i > 1 and _assinatura(e) != atual:
+                    raise Bloqueio(f"Compasso {i}: mudança de armadura ou de fórmula.")
+                if i > 1:
+                    voz.remove(e)
+                    avisos.append(f"{descricao} repetida retirada do compasso {i}")
+                atual = _assinatura(e)
     for i, m in enumerate(originais, 1):
         voz = m.find("voice")
         for t in voz.findall("Tempo"):

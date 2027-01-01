@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.13.0] - 2027-01-01
+
+### Alterado
+
+- `partituras musescore-casas`: armadura ou fórmula repetida, sem mudança, é retirada com aviso em
+  vez de bloquear; opção `--estilo` (MSC-10).
+
 ## [0.12.0] - 2026-12-27
 
 ### Adicionado

@@ -146,6 +146,7 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("--titulo", required=True)
     p.add_argument("--parte", help="nome da parte, se o arquivo for a grade")
     p.add_argument("--sistemas", help="compassos por sistema, ex.: 4,5,4,2,5,4")
+    p.add_argument("--estilo", type=Path, help="arquivo .mss; sem ele, vale o estilo da parte")
     p = sub.add_parser("musescore-conferir", help="compara um .mscz com a transcrição")
     p.add_argument("--transcricao", type=Path, required=True)
     p.add_argument("--arquivo", type=Path, required=True)
@@ -170,7 +171,12 @@ def executar_comando(args: argparse.Namespace) -> object:
     if args.comando == "musescore-casas":
         linhas = [int(n) for n in args.sistemas.split(",")] if args.sistemas else None
         return casas.criar(
-            args.arquivo, args.saida, titulo=args.titulo, parte=args.parte, sistemas=linhas
+            args.arquivo,
+            args.saida,
+            titulo=args.titulo,
+            parte=args.parte,
+            sistemas=linhas,
+            estilo=args.estilo,
         )
     if args.comando == "musescore-pdf":
         return transcricao.criar_de_pdf(

@@ -701,6 +701,7 @@ regras:
     testes: 
       - test_casas.py::test_casas_tocam_os_mesmos_compassos
       - test_casas.py::test_andamento_nao_e_atravessado
+      - test_casas.py::test_armadura_repetida_sai_e_mudanca_bloqueia
   MSC-11:
     etapa: 7
     testes: 
