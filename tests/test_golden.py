@@ -335,6 +335,22 @@ def test_06_substituicao_rapida_multipagina(estados, pdf_04, tmp_path):
     assert sorted(r.delta.para_inspecao) == [4, 5]
 
 
+def test_substituicao_de_varias_musicas_num_pdf_so(estados, pdf_04, tmp_path):
+    """MUS-09: duas trocas, um PDF, cada música no seu gate."""
+    lidio = PedidoMusica("Fanfateste", "Lidio", (ENTRADA / "Jonia.png",))
+    imagens = (ENTRADA / "Frigia (1 de 2).png", ENTRADA / "Frigia (2 de 2).png")
+    pedidos = [lidio, PedidoMusica("Fanfateste", "Doria", imagens)]
+    html = estados["04_Lidio"].para_bytes()
+    r = substituir(html, pedidos, tmp_path, "v.pdf", _anterior(pdf_04))
+    assert r.metodo == "incremental_pdf_patch"
+    assert [n["partes_encontradas"] for n in r.nominais] == [[1], [1, 2]]
+    alvo = {"lidio", "doria"}
+    paginas = [p.pagina + 1 for p in pdf_04.plano.paginas_partitura if p.grupo in alvo]
+    assert sorted(r.delta.para_inspecao) == sorted(paginas)
+    with pytest.raises(Inconsistencia):
+        substituir(html, [lidio, lidio], tmp_path, "w.pdf", _anterior(pdf_04))
+
+
 def test_mudanca_de_partes_cai_para_geracao_integral(estados, pdf_04, tmp_path):
     """PDF-12: o motivo do fallback fica registrado."""
     pedido = PedidoMusica(

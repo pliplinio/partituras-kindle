@@ -147,6 +147,10 @@ regras:
     etapa: 2
     testes: 
       - test_html.py::test_inclusao_adiciona_grupo_sem_remover_nenhum
+  MUS-09:
+    etapa: 4
+    testes: 
+      - test_golden.py::test_substituicao_de_varias_musicas_num_pdf_so
   LAY-01:
     etapa: 2
     testes: 
@@ -692,6 +696,26 @@ regras:
     etapa: 7
     testes: 
       - test_transcricao.py::test_ritornellos_tocam_os_mesmos_compassos
+  MSC-10:
+    etapa: 7
+    testes: 
+      - test_casas.py::test_casas_tocam_os_mesmos_compassos
+      - test_casas.py::test_andamento_nao_e_atravessado
+      - test_casas.py::test_armadura_repetida_sai_e_mudanca_bloqueia
+  MSC-11:
+    etapa: 7
+    testes: 
+      - test_musescore.py::test_sistema_curto_recebe_quadro
+      - test_musescore.py::test_sistemas_ajustados_de_novo_nao_acumulam_quadros
+  MSC-12:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_marcas_e_quialteras_sobrevivem_ao_ritornello
+      - test_transcricao.py::test_marcas_e_quialteras_invalidas_bloqueiam
+  MSC-13:
+    etapa: 7
+    testes: 
+      - test_transcricao.py::test_pdf_usa_estilo_mais_recente_e_nome_padrao
   VER-01:
     etapa: 1
     testes: 

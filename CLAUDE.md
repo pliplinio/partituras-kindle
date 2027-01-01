@@ -62,6 +62,14 @@ das fanfarras quando ele pedir uma alteração. Não perguntar no chat se pode a
   arquivo salvo com a cópia em `old/` e dizer o que era dele.
 - Antes da primeira alteração, guardar uma cópia do original em `old/`, na mesma pasta. Não mexer
   em `.mscbackup`, que é do próprio MuseScore.
+- **Nunca deixar um sistema de 3 compassos ou menos ajustado à largura inteira da página**
+  (MSC-11, pedido do usuário em 26/12/2026). Completar com um quadro horizontal, para os compassos
+  ficarem proporcionais a um sistema de 4. Os comandos já fazem isso; na edição pela tela, inserir
+  um quadro horizontal depois do último compasso do sistema e ajustar a largura.
+- **Todo pedido de transformar um PDF em MuseScore** (MSC-13, pedido do usuário em 27/12/2026) já sai:
+  com o estilo `C:\Program Files\MuseScore 4\styles\estilo kindle musescore vX.mss` de maior X
+  (listar a pasta a cada vez; não usar a subpasta `old`), com ritornellos, com o nome
+  `<nome da música> - ritornello.mscz` e na pasta da fanfarra. Comando: `partituras musescore-pdf`.
 - Depois de alterar, abrir no MuseScore e conferir o resultado na tela antes de dar por concluído.
 - Tarefas já resolvidas, com o comando que as repete: `docs/tarefas_musescore.md`. Consultar antes
   de começar.
@@ -95,7 +103,8 @@ shell do dispositivo; ela é lida e gravada pelas ferramentas de arquivo do disp
 3. `partituras preparar --trabalho T --pasta <espelho> --fanfarra <Nome>`.
 4. Set list novo ou geração integral: `partituras gerar --trabalho T [--setlist arquivo.txt]`.
    Troca de música: `partituras substituir --trabalho T --pasta <espelho> --musica "<Nome>"
-   --imagens <png...>`.
+   --imagens <png...>`. Várias músicas no mesmo pedido: repetir `--musica ... --imagens ...` e gerar
+   um PDF só (MUS-09).
 5. Inspecionar de verdade as páginas em `T/renders` (folhas de até 6 páginas; página com
    alerta aberta sozinha). No template overlay, conferir também os cinco itens de LAY-07.
    Registrar com `partituras aprovar --trabalho T --inspecionadas <páginas>
@@ -106,7 +115,8 @@ shell do dispositivo; ela é lida e gravada pelas ferramentas de arquivo do disp
    PDF novo → reler com `device_stage_files` e conferir o SHA-256 com o inspecionado →
    manifesto.
 7. Kindle (KIN-03): PDF acima de ~3,1 MB vai pelo Gmail no navegador do app, "Inserir arquivos
-   do Drive", como anexo. Registrar cada tentativa com `partituras kindle`. Depois do sucesso,
+   do Drive", como anexo. A pasta da versão ChatGPT tem PDFs com o mesmo nome (ex.: `Skaravana_v10.pdf`
+   de outubro): conferir a data e o tamanho do anexo antes de enviar. Registrar cada tentativa com `partituras kindle`. Depois do sucesso,
    propor a lista de KIN-06 (todos os outros documentos versionados da fanfarra) e só apagar
    com confirmação.
 8. `partituras finalizar --trabalho T --pasta <espelho>` e gravar na pasta real o relatório e

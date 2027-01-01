@@ -17,11 +17,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from partituras.casos_de_uso.gerar_pdf import gerar_candidato, nome_candidato
+from partituras.dominio.erros import Inconsistencia
 from partituras.dominio.plano import planejar
 from partituras.html import escopo
 from partituras.html.documento import Documento
@@ -45,12 +48,12 @@ class Anterior:
 @dataclass
 class ResultadoSubstituicao:
     html: bytes
-    edicao: RelatorioMusica
+    edicoes: list[RelatorioMusica]
     candidato: Path
     sha256: str
     metodo: str
     motivo_integral: str | None
-    nominal: dict
+    nominais: list[dict]
     manifesto: dict
     delta: Delta
     alertas: list[Alerta]
@@ -58,21 +61,38 @@ class ResultadoSubstituicao:
     folhas: list[Path]
     tempos: dict[str, float] = field(default_factory=dict)
 
+    @property
+    def edicao(self) -> RelatorioMusica:
+        return self.edicoes[0]
+
+    @property
+    def nominal(self) -> dict:
+        return self.nominais[0]
+
 
 def substituir(
     html: bytes,
-    pedido: PedidoMusica,
+    pedidos: PedidoMusica | Sequence[PedidoMusica],
     pasta: Path,
     nome_final: str,
     anterior: Anterior | None = None,
     conversor: Conversor | None = None,
 ) -> ResultadoSubstituicao:
+    """Troca uma ou mais músicas num PDF só; cada edição passa no gate de escopo (MUS-09)."""
+    if isinstance(pedidos, PedidoMusica):
+        pedidos = [pedidos]
     tempos: dict[str, float] = {}
     t = time.perf_counter()
 
-    antes = Documento.de_bytes(html)
-    depois, edicao = gravar_musica(antes, pedido, substituir=True)
-    escopo.exigir(antes, depois, edicao.grupo)
+    depois = Documento.de_bytes(html)
+    edicoes: list[RelatorioMusica] = []
+    for pedido in pedidos:
+        antes = depois
+        depois, edicao = gravar_musica(antes, pedido, substituir=True)
+        escopo.exigir(antes, depois, edicao.grupo)
+        if edicao.grupo in [e.grupo for e in edicoes]:
+            raise Inconsistencia(f"a mesma música foi pedida duas vezes: {pedido.titulo}")
+        edicoes.append(edicao)
     plano = planejar(depois.repertorio())
     tempos["edicao_html"] = round(time.perf_counter() - t, 3)
 
@@ -82,8 +102,14 @@ def substituir(
     try:
         if anterior is None or anterior.pdf is None:
             raise patch.PatchIncompativel("sem PDF anterior aprovado disponível")
-        imagens = [p.read_bytes() for p in pedido.imagens]
-        patch.aplicar(anterior.pdf, anterior.sha256, plano, edicao.grupo, imagens, candidato)
+        with tempfile.TemporaryDirectory() as temporaria:
+            base, sha = anterior.pdf, anterior.sha256
+            for k, (pedido, edicao) in enumerate(zip(pedidos, edicoes, strict=True)):
+                ultimo = k == len(edicoes) - 1
+                destino = candidato if ultimo else Path(temporaria) / f"{k}.pdf"
+                imagens = [p.read_bytes() for p in pedido.imagens]
+                patch.aplicar(base, sha, plano, edicao.grupo, imagens, destino)
+                base, sha = destino, hashlib.sha256(destino.read_bytes()).hexdigest()
         validar(candidato, plano)
     except patch.PatchIncompativel as exc:
         candidato.unlink(missing_ok=True)
@@ -96,7 +122,7 @@ def substituir(
 
     try:
         t = time.perf_counter()
-        nominal = gate_nominal(candidato, plano, edicao.grupo)
+        nominais = [gate_nominal(candidato, plano, e.grupo) for e in edicoes]
         alertas = pre_validar(candidato, plano)
         tempos["gates"] = round(time.perf_counter() - t, 3)
 
@@ -117,12 +143,12 @@ def substituir(
 
     return ResultadoSubstituicao(
         html=depois.para_bytes(),
-        edicao=edicao,
+        edicoes=edicoes,
         candidato=candidato,
         sha256=hashlib.sha256(candidato.read_bytes()).hexdigest(),
         metodo=metodo,
         motivo_integral=motivo,
-        nominal=nominal,
+        nominais=nominais,
         manifesto=man,
         delta=d,
         alertas=alertas,
